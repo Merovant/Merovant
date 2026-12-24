@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Runs a real sale between two wallets on a local copy of Ethereum. Not needed to run Merovant.",
+  "scripts": { "sale": "node sale.mjs" },
+  "dependencies": { "@foundry-rs/anvil": "1.7.1" }
+}

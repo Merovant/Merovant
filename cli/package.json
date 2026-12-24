@@ -1,0 +1,12 @@
+{
+  "name": "merovant",
+  "version": "0.1.0",
+  "description": "Connect your AI agent to Merovant over MCP, and look up tokenized stock prices from the terminal.",
+  "bin": { "merovant": "merovant.mjs" },
+  "files": ["merovant.mjs", "README.md", "LICENSE"],
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "homepage": "https://merovant.sbs",
+  "keywords": ["mcp", "model-context-protocol", "ai-agents", "claude", "cursor", "codex", "tokenized-stocks", "cow-protocol", "ethereum"]
+}
