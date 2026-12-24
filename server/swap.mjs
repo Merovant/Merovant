@@ -178,12 +178,14 @@ export function createSwap({ask=fetch,rpcs=PUBLIC_RPC,trading=false,kyberKey='',
  }
  // Both aggregators answer the same question. One of them is enough for a quote.
  // A slow one does not hold up the other: KyberSwap gets two more seconds after CoW, and CoW gets six in all once KyberSwap is there.
- // Someone about to sign always waits for CoW, because only its price can be signed.
+ // Someone about to sign always waits for CoW, because only its price can be signed. The pools are asked then only if CoW has no price,
+ // so many wallets signing at once do not use up the few pool requests that everybody shares.
  async function fresh(o,who=NOBODY){
   const signing=who!==NOBODY,good=x=>!(x instanceof Error),late=Error('Too late'),timers=[]
   let over=false
   const after=ms=>new Promise(go=>{if(!over)timers.push(setTimeout(go,ms,late))})
-  const pools=route(o).catch(e=>e),solvers=cow.quote({sellToken:o.tokenIn,buyToken:o.tokenOut,amountIn:o.amountIn,from:who,first:signing}).catch(e=>e)
+  const solvers=cow.quote({sellToken:o.tokenIn,buyToken:o.tokenOut,amountIn:o.amountIn,from:who,first:signing}).catch(e=>e)
+  const compare=()=>route(o).catch(e=>e),pools=signing?solvers.then(x=>good(x)?late:compare()):compare()
   const patience=signing?null:after(6000)
   const [k,c,f]=await Promise.all([
    Promise.race([pools,solvers.then(x=>good(x)?after(2000):pools)]),

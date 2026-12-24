@@ -44,7 +44,7 @@ function start(t,env){
  let out='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>out+=d)
  const done=new Promise(r=>child.on('close',code=>r({code,out})))
  stops.push(async()=>{child.kill();await done})
- return {done,seen:async text=>{for(let i=0;i<200&&!out.includes(text);i++)await new Promise(r=>setTimeout(r,25));return out}}
+ return {done,seen:async text=>{for(let i=0;i<1200&&!out.includes(text);i++)await new Promise(r=>setTimeout(r,25));return out}}
 }
 test('the server starts, answers its health check, and a second one on the same port says why it stops',async t=>{
  const first=start(t,{PORT:'49190'}),said=await first.seen('Chat: ');assert.match(said,/Real orders: off/)

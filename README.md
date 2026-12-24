@@ -83,7 +83,7 @@ node examples/verify-chain.mjs data/merovant.db FUND_ID
 
 | | | Check it |
 |---|---|---|
-| Tests | 244, all passing | `npm test` |
+| Tests | 246, all passing | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | Known vulnerabilities in dependencies | 0 on 24 December 2026 | `npm audit --omit=dev` |
 | Direct dependencies | 5: Express, ethers, MCP SDK, Zod, Claude SDK | [`package.json`](package.json) |
@@ -94,7 +94,7 @@ node examples/verify-chain.mjs data/merovant.db FUND_ID
 | Rules and limits | 6 kinds of rules, 5 limits | [`server/config.mjs`](server/config.mjs) |
 | Stocks | 40 large US companies, 39 of them as tokens | [`server/wall.mjs`](server/wall.mjs), [`server/tokens.mjs`](server/tokens.mjs) |
 
-**What has not been done yet.** No real purchase has been made with this code. A whole sale ran on a local copy of Ethereum with made-up money. The chat was tested with a stand-in for the model, not with Claude itself. Real orders are switched off on merovant.sbs for now. Signatures were checked against CoW Protocol's test network and its contract on Ethereum, quotes against the live service. There has been no external audit.
+**What has not been done yet.** No real purchase has been made with this code. A whole sale ran on a local copy of Ethereum with made-up money. The chat was tested with a stand-in for the model, not with Claude itself. Real orders on merovant.sbs have been open to every wallet since 25 December 2026, except in countries where the issuer does not allow these tokens. Signatures were checked against CoW Protocol's test network and its contract on Ethereum, quotes against the live service. There has been no external audit.
 
 ## Run it yourself
 

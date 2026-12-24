@@ -102,10 +102,16 @@ test('a slow exchange does not hold up the other one, and a signature waits for 
  const quote=w=>w.swap.quote(buy),offer=w=>w.swap.offer(w.swap.parse(buy),ME)
  let q=await race({cow:never},quote,6000);assert.equal(q.via,'kyber');assert.equal(q.signable,false)
  q=await race({cow:Promise.resolve(),pools:never},quote,2000);assert.equal(q.via,'cow');assert.equal(q.signable,true);assert.equal(q.compared,null)
- q=await race({cow:Promise.resolve(),pools:never},offer,2000);assert.equal(q.signed.buyAmount,String(E18))
  assert.equal(await race({cow:never},offer,9000),undefined,'only CoW can be signed')
  const lateNo=[];process.on('unhandledRejection',lateNo.push.bind(lateNo));let no;const cow=new Promise((_,r)=>no=r);cow.catch(()=>{})
  await race({cow},quote,6000);no(Error('late'));await flush();assert.deepEqual(lateNo,[]);process.removeAllListeners('unhandledRejection')
+})
+test('a price to sign asks the shared pools only when CoW has none',async()=>{
+ const routes=w=>w.calls.filter(u=>u.includes('/routes?')).length,offer=w=>w.swap.offer(w.swap.parse(buy),ME)
+ let w=world({cow:Promise.resolve(),pools:new Promise(()=>{})})
+ for(let i=0;i<15;i++)assert.equal((await offer(w)).signed.buyAmount,String(E18))
+ assert.equal(routes(w),0);w.pools=null;assert.equal((await w.swap.quote({...buy,amount:'7'})).compared.name,'KyberSwap pools','the readers still have their pools')
+ w=world();const q=await offer(w);assert.equal(q.signed,null);assert.equal(q.view.via,'kyber');assert.equal(routes(w),1)
 })
 test('a quote leaves no timer behind',async()=>{
  const timers=()=>process.getActiveResourcesInfo().filter(x=>x==='Timeout').length,n=timers()

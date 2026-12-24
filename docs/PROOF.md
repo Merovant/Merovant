@@ -4,7 +4,7 @@ This page lists what was checked, how, and what was not. Every check here can be
 
 | What | Result | Repeat it |
 |---|---|---|
-| Tests, no network needed | 244 of 244 pass | `npm test` |
+| Tests, no network needed | 246 of 246 pass | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | A whole sale between two wallets on a copy of Ethereum | 9 of 9 steps, below | `npm ci --ignore-scripts`, then `cd proof && npm ci --ignore-scripts && npm run sale` |
 | Known vulnerabilities in dependencies | 0 | `npm audit --omit=dev` |
@@ -76,6 +76,6 @@ These pictures come from a local test stand with live prices and a throwaway wal
 
 - **No real purchase has been made with this code.** The sale above ran on a copy of Ethereum with made-up money.
 - The chat was tested with a stand-in for the model. Rights, limits and orders are the real code, the quality of Claude's answers was not measured.
-- Orders are switched off on merovant.sbs at the time of writing. Visitors see prices and can't buy.
+- Orders on merovant.sbs have been open to every wallet since 25 December 2026, except in countries where the issuer does not allow these tokens. No order has been filled there at the time of writing.
 - There has been no external audit.
 - Phone wallets, Safari and Firefox were not tested.

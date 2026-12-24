@@ -56,7 +56,7 @@ export const parse=(schema,body)=>{
 }
 const NewKey=z.strictObject({name:z.string().trim().min(2).max(32).regex(/^[^\p{C}\p{Zl}\p{Zp}]+$/u,'Remove hidden characters'),scopes:z.array(z.enum(['read','manage','propose'])).min(1),fund:z.string().regex(/^[a-f0-9]{16}$/).nullable(),days:z.union([z.literal(7),z.literal(30),z.literal(90)])})
 export function fundsApi({store,desk,runner,identify,publicUrl=async()=>null,now=Date.now}){
- const api=express.Router(),writes=bucket(60,60000,now),checks=bucket(30,60000,now)
+ const api=express.Router(),writes=bucket(60,60000,now),reads=bucket(240,60000,now),checks=bucket(30,60000,now)
  const prices=async funds=>(await runner.pricesOf(heldBy(funds))).tokens
  const fail=(status,message)=>{throw Object.assign(Error(message),{status})}
  const person=req=>req.who?.address?req.who:fail(401,'Connect your wallet first')
@@ -65,7 +65,7 @@ export function fundsApi({store,desk,runner,identify,publicUrl=async()=>null,now
  api.use((req,res,next)=>{
   res.set('Cache-Control','no-store')
   req.who=identify(req)
-  if(req.method==='POST'&&!writes(req.who?.owner||ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
+  if(!(req.method==='POST'?writes:reads)(req.who?.owner||ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
   next()
  })
  api.get('/templates',(req,res)=>res.json({templates,symbols:TRADABLE}))

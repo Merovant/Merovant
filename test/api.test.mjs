@@ -70,6 +70,14 @@ test('requests are validated, and a fund never opens on money that is not there'
  assert.equal((await a('/api/v1/funds',spire)).status,409)
  s.swap.trading=false;assert.match((await a('/api/v1/funds',spire)).json.error,/switched off/)
 })
+test('reading is limited too, per person, and one reader does not stop another',async t=>{
+ const s=await boot(48974);t.after(s.stop)
+ const a=s.client(),b=s.client();await a.enter();await b.enter()
+ let ok=0,r;for(let i=0;i<241;i++){r=await a('/api/v1/mine');if(r.status===200)ok++}
+ assert.equal(ok,240);assert.equal(r.status,429);assert.match(r.json.error,/Too many requests/)
+ assert.equal((await b('/api/v1/mine')).status,200);assert.equal((await a('/api/v1/funds',spire)).status,201,'changes have their own count')
+ s.env.t+=60001;assert.equal((await a('/api/v1/mine')).status,200)
+})
 test('two funds share one wallet, and while real orders are off no rule writes one',async t=>{
  const s=await boot(48973);t.after(s.stop)
  const a=s.client();await a.enter()
