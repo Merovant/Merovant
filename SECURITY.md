@@ -31,7 +31,7 @@ The server never holds money or a wallet key. But a person signs orders that thi
 | An agent spends real money | It can only write a proposal. Signing, sending and cancelling take the owner's wallet, and agent keys do not open those routes | `server/mcp.mjs`, `server.mjs` | `desk.test.mjs`, `swap.test.mjs` |
 | The chat goes too far or costs too much | It has the tools of an agent and no others, so it cannot sign. A key keeps its permissions there. Messages per wallet and dollars per day are capped, and the API key never leaves the server | `server/chat.mjs` | `chat.test.mjs` |
 | A person pastes a private key into the chat | A message with 64 hex characters in a row is refused before it is sent. A seed phrase is not recognised | `server/chat.mjs` | `chat.test.mjs` |
-| A dependency turns bad | Locked versions, install scripts off, weekly update checks, `npm audit` on every change | `.github/` | CI |
+| A dependency turns bad | Locked versions, install scripts off, `npm audit` on every change | `.github/` | CI |
 
 SQL always uses bound parameters. Unexpected errors return a short message without internal details.
 
