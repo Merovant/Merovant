@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merovant — Agentic funds</title>
+<meta name="description" content="Buy and sell tokenized US stocks on Ethereum from your own wallet. Your rules or your AI write the order, only your signature makes it real.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Merovant"><meta property="og:url" content="https://merovant.sbs/">
+<meta property="og:title" content="Merovant. Your AI writes the order, you sign it"><meta property="og:description" content="39 tokenized US stocks on Ethereum. Connect Claude, Cursor or any MCP client. The tokens stay in your wallet.">
+<meta property="og:image" content="https://merovant.sbs/brand/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A valley under the moon with the words: Your AI writes the order. You sign it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="market.css"><link rel="stylesheet" href="desk.css">
+<link rel="stylesheet" href="explore.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="live.css">
+<link rel="stylesheet" href="observatory.css">
+<link rel="stylesheet" href="wall.css">
+<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="swap.css"><link rel="stylesheet" href="polish.css">
+<link rel="icon" type="image/svg+xml" href="merovant.svg"><link rel="icon" sizes="32x32" href="favicon.ico"><link rel="apple-touch-icon" href="brand/icon.png">
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-explore" viewBox="0 0 24 24"><g transform="rotate(-24 12 9)"><path d="M1.6 7.4h4.8v3.4H1.6zM6.4 6.3h7v5.6h-7zM13.4 5h8.4v8.2h-8.4zM16 5v8.2M18.2 5v8.2M9 6.3v5.6"/></g><path d="M12 12.6 7.4 22M12 12.6 16.6 22M12 12.6V19M9.3 18h5.4"/></symbol>
+<symbol id="i-build" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 3V.8M10.9 6.7 5 21.8l2.2-2.6M13.1 6.7 19 21.8l-2.2-2.6M7.7 14.8Q12 17.4 16.3 14.8M12 16.1v2M9.8 15.8l-.4 1.6M14.2 15.8l.4 1.6"/></symbol>
+<symbol id="i-control" viewBox="0 0 24 24"><circle cx="7.4" cy="7.4" r="5.1"/><circle cx="7.4" cy="7.4" r="1.9"/><path d="M7.4 2.3v3.2M2.3 7.4h3.2M11 11l10.4 10.4M12.6 10.6l-2 2M16.6 16.6l2.7-2.7 1.3 1.3-1.2 1.2 1.6 1.6-1.8 1.8"/></symbol>
+<symbol id="i-trade" viewBox="0 0 24 24"><path d="M12 1.6v18.6M7.6 21.6h8.8M9.4 20.2h5.2M4.4 5.6Q12 2.8 19.6 5.6M4.4 5.6 1.4 13.2M4.4 5.6l3 7.6M19.6 5.6l-3 7.6M19.6 5.6l3 7.6M1 13.2h6.8q-.6 3.4-3.4 3.4T1 13.2ZM16.2 13.2H23q-.6 3.4-3.4 3.4t-3.4-3.4Z"/></symbol>
+<symbol id="i-portfolio" viewBox="0 0 24 24"><path d="M2.6 10.4Q2.6 4.4 7 4.4h10q4.4 0 4.4 6v9.4H2.6zM2.6 10.4h7.6M13.8 10.4h7.6M10.2 8.4h3.6v5h-3.6zM12 10.4v1.4M6 4.6v15.2M18 4.6v15.2M4 21.8h3M17 21.8h3"/></symbol>
+<symbol id="i-mcp" viewBox="0 0 24 24"><path d="M9.4 4.2a2.6 2.6 0 0 1 5.2 0M7 8.2l2-4h6l2 4zM8.2 8.2v9.4M15.8 8.2v9.4M6.6 17.6h10.8v3.8H6.6zM6.6 19.5h10.8M12 9.8q2.2 2.4 2.2 4a2.2 2.2 0 0 1-4.4 0q0-1.6 2.2-4ZM5.4 10.4l-3-1.2M5.2 13.4H2M18.6 10.4l3-1.2M18.8 13.4H22"/></symbol>
+<symbol id="i-docs" viewBox="0 0 24 24"><path d="M12 5.6Q7.4 2.8 1.8 4.4v14.8Q7.4 17.6 12 20.6q4.6-3 10.2-1.4V4.4Q16.6 2.8 12 5.6ZM12 5.6v15M4.6 8q2.6-.4 4.8.6M4.6 11.2q2.6-.4 4.8.6M4.6 14.4q2.6-.4 4.8.6M16.2 4v7.4l1.6-1.4 1.6 1.4V3.8"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.4 15.4A9.2 9.2 0 1 1 9.6 3.2a7.6 7.6 0 0 0 10.8 12.2ZM4 9.6h3.8M3.2 12.4h5M4 15.2h6M6.2 18h7.4"/><path d="M17.4 2.6l1 2.9 2.9 1-2.9 1-1 2.9-1-2.9-2.9-1 2.9-1z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 .8v4.4M12 18.8v4.4M.8 12h4.4M18.8 12h4.4M4.1 4.1l3 3M16.9 16.9l3 3M19.9 4.1l-3 3M7.1 16.9l-3 3M9.6 12h4.8M10.2 14h3.6M10.2 10h3.6"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.6" ry="10.6"/><path d="M9 8.6a3 3 0 0 1 6 0q0 2-1.2 3v1.6q3.6.6 4.6 4.8M10.2 11.6v1.6q-3.6.6-4.6 4.8M8.6 17.4h6.8M9.6 19.4h4.8"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4.6 10.2Q.8 21.6 7 21.6h10q6.2 0 2.4-11.4M3.6 10.2h16.8M5.6 10.2q0-5.4 6.4-5.4t6.4 5.4M7.4 13.2l-1.2 5M10.4 13.2l-.6 5M13.6 13.2l.6 5M16.6 13.2l1.2 5"/><circle cx="10.6" cy="3.2" r="1.5"/><circle cx="13.4" cy="3.2" r="1.5"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M2.5 5.5h19M2.5 12h19M2.5 18.5h19"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M4 4l5.6 5.6M14.4 14.4 20 20M20 4l-5.6 5.6M9.6 14.4 4 20M12 8.8l3.2 3.2-3.2 3.2L8.8 12z"/></symbol>
+<symbol id="i-spire" viewBox="0 0 24 24"><path d="M12 .8v3M10.8 2.2h2.4M12 3.8 8.4 11h7.2zM8.4 11v11M15.6 11v11M6 22h12M10.4 22v-4.4q0-1.8 1.6-2.8 1.6 1 1.6 2.8V22M8.4 13.2h7.2M12 6.6V11"/></symbol>
+<symbol id="i-grove" viewBox="0 0 24 24"><path d="M12 .8v3.4M3.4 13Q4 4.2 12 4.2T20.6 13M3.4 13v9h17.2v-9zM12 4.2V13M7.6 13Q8 6.6 12 4.2 16 6.6 16.4 13M8.8 22v-4.2a3.2 3.2 0 0 1 6.4 0V22M6 13v9M18 13v9"/></symbol>
+<symbol id="i-mere" viewBox="0 0 24 24"><path d="M12 .8v2.4M4.6 9.4Q5.6 3.2 12 3.2t7.4 6.2zM4 9.4h16v2H4zM6 11.4v6M10 11.4v6M14 11.4v6M18 11.4v6M3.4 17.4h17.2M1.4 20q2.6-1.4 5.3 0t5.3 0 5.3 0 5.3 0M5 22.8h14"/></symbol>
+</defs></svg>
+<header>
+<a href="#home" class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="35" height="35" aria-hidden="true" fill="currentColor">
+  <path d="M50 46 21 12 13 52 24 39 50 71 76 39 87 52 79 12Z"/>
+  <path d="M25 49 11 65 3 88 34 88 27 81ZM75 49 89 65 97 88 66 88 73 81Z"/>
+  <path fill="#b28a46" d="M50 3Q52 16 64 18Q52 20 50 33Q48 20 36 18Q48 16 50 3Z"/>
+</svg>Merovant</a>
+<nav id="nav"><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg><span>Explore</span></a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg><span>Build</span></a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg><span>Control</span></a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg><span>Trade</span></a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg><span>Portfolio</span></a><a href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg><span>MCP</span></a><a href="#docs"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg><span>Docs</span></a><button class="inMenu" onclick="profile()"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button><button class="inMenu" id="duskMenu"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span>Evening light</span></button></nav>
+<div class="controls"><button id="dusk" title="Toggle evening light" aria-label="Evening light" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button><button id="profile" onclick="profile()" aria-label="Profile"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg></button><button id="wallet" class="outline" onclick="login()"><span class="gem"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><span id="account">Connect wallet</span></button>
+<button id="menu" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div id="ticker" role="group" aria-label="Market ticker"><button id="tickerPause" aria-label="Pause market ticker">Ⅱ</button><div id="tickerRail"><div id="tickerStrip"><p>Reading the first quotes…</p></div></div><p id="tickerNote"></p></div></header><div id="landing"><section id="home">
+<div class="stage" aria-hidden="true"><div class="art"></div><div class="veil"></div><div class="panes"></div><div class="panes gate"></div>
+<svg class="lamps" viewBox="0 0 1672 941"><defs><radialGradient id="lampGlow"><stop offset="0" stop-color="#ffdc8c" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb950" stop-opacity=".45"/><stop offset="1" stop-color="#ff9c33" stop-opacity="0"/></radialGradient><clipPath id="panes" clipPathUnits="objectBoundingBox"><path transform="scale(.000598086 .001062699)" d="M1232 294V240Q1235 219 1250.500 207Q1267 219 1270 240V294ZM1236 362V322Q1237 311 1243 304Q1249 311 1250 322V362ZM1254 356V320Q1255 310 1261.500 303Q1268 310 1269 320V356ZM1255 386V372L1260 363L1265.500 372V386Z"/></clipPath><clipPath id="gate" clipPathUnits="objectBoundingBox"><path transform="scale(.000598086 .001062699)" d="M1219 622V480Q1224 440 1260 412Q1298 440 1304 480V622Z"/></clipPath><linearGradient id="lampLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9ac"/><stop offset="1" stop-color="#ffad45"/></linearGradient></defs>
+<g class="lit"><circle cx="1251" cy="255" r="120" fill="url(#lampGlow)" opacity=".62"/><circle cx="1252" cy="335" r="60" fill="url(#lampGlow)" opacity=".4"/><ellipse cx="1262" cy="585" rx="130" ry="74" fill="url(#lampGlow)" opacity=".5"/><ellipse cx="1190" cy="768" rx="26" ry="64" fill="url(#lampGlow)" opacity=".5"/></g></svg>
+<div class="stars"></div></div>
+<div class="spark" aria-hidden="true"></div><div class="lightDust" aria-hidden="true"></div>
+<main>
+<h1>Agentic funds <em>for an autonomous economy.</em></h1>
+<p>Your rules or your AI write the order. You sign it in your own wallet, and real tokenized stocks arrive there.</p>
+<div class="actions"><a class="solid" href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Buy stocks</a><a class="outline" href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a href="#explore">Explore prices <span aria-hidden="true">↓</span></a></div>
+</main>
+<div class="process">
+<div class="pathEnd"><a href="#activity"><svg class="ico" aria-hidden="true"><use href="#i-spire"/></svg><span>An order</span></a><button id="sequence" aria-label="Pause animation">Ⅱ</button></div>
+<div class="pathway" role="group" aria-label="How an order becomes real, from the bell to the gate">
+<button data-step="0"><small><b>1</b> Rule</small><span>You set the limits</span></button>
+<button data-step="1"><small><b>2</b> Order</small><span>Written with a reason</span></button>
+<button data-step="2"><small><b>3</b> Signature</small><span>Only yours</span></button>
+</div>
+<button id="mini" aria-label="See candles for NVIDIA, further down the page"><svg id="miniBars" viewBox="0 0 240 62" preserveAspectRatio="none" aria-hidden="true"></svg><span>See candles <span aria-hidden="true">↓</span></span></button>
+</div>
+<div class="datum"><div id="zebra" aria-hidden="true"></div><div id="datum"><p>Reading the market…</p></div></div>
+</section>
+<div class="descent"><div class="mirror" aria-hidden="true"><div class="stage"><div class="art"></div></div><div class="stage embers"><div class="panes"></div><div class="panes gate"></div><i></i></div></div><div class="ripples" aria-hidden="true"></div>
+<a href="#explore"><span>Down to the lake</span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v19M5 14l7 7 7-7"/></svg></a><p>39 stocks on Ethereum, their fair prices and the market wall, by night.</p></div>
+<aside id="tape"><button id="pause" aria-label="Pause ticker">Ⅱ</button><div class="rail"><div id="strip"></div></div></aside>
+<section id="explore">
+<div class="lake">
+<div class="skyBox"><div class="sky">
+<video id="film" data-src="lake-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+<div class="limb" id="limb">
+<svg class="orbit" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+<circle cx="300" cy="300" r="60" stroke-width=".8"/><circle cx="300" cy="300" r="264"/><circle cx="300" cy="300" r="287" stroke-width=".7"/>
+<circle cx="300" cy="300" r="269" pathLength="720" stroke-width="6" stroke-dasharray=".5 1.5"/><circle cx="300" cy="300" r="275" pathLength="72" stroke-width="16" stroke-dasharray=".07 .93" stroke-dashoffset=".035"/>
+<g id="degrees" fill="currentColor" stroke="none"></g>
+</svg>
+<svg class="vernier" viewBox="0 0 600 600" fill="none" stroke="currentColor" aria-hidden="true">
+<circle cx="300" cy="300" r="118" stroke-width=".8"/><circle cx="300" cy="300" r="136"/><circle cx="300" cy="300" r="130" pathLength="180" stroke-width="11" stroke-dasharray=".16 .84"/><circle cx="300" cy="300" r="127" pathLength="12" stroke-width="18" stroke-dasharray=".03 .97"/>
+<path d="M300 164l5 12h-10zM300 436l5-12h-10zM164 300l12 5v-10zM436 300l-12 5v-10z" fill="currentColor"/></svg>
+<div class="alidade" aria-hidden="true"></div>
+<div id="chapters" role="group" aria-label="Choose a stock"></div>
+</div>
+<div class="plumb" aria-hidden="true"></div>
+</div></div>
+<div id="sight" aria-hidden="true"></div>
+<div class="lakeCopy">
+<small>Explore · Ethereum</small>
+<h2>Stocks <em>on chain.</em></h2>
+<p>See what a share costs on the exchange, and what its token costs right now.</p>
+<div class="lakeActs"><a class="solid" href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a class="ghost" href="#catalog">All 39 stocks <span aria-hidden="true">↓</span></a></div>
+<div id="featured" aria-live="polite"></div>
+</div>
+<div class="movie"><button id="player" aria-controls="film" aria-label="Play background video">▷ Play</button></div>
+</div>
+<div id="wall" class="wall">
+<div class="cornice" aria-hidden="true"></div>
+<div class="hall">
+<div class="wallTop">
+<div class="turnover"><h2>Market <em>wall</em></h2>
+<p class="flapLine" id="dollars"></p>
+<p class="flapNote" id="dollarsNote">Reading the first quotes…</p></div>
+<div class="clock"><svg id="clockFace" viewBox="0 0 200 200" aria-hidden="true"></svg><p id="session"></p></div>
+</div>
+<div id="counters"></div>
+<div id="indexes"></div>
+<div class="board framed">
+<div class="boardBar"><div class="seg" id="spanBar" role="group" aria-label="Period of the main percentage"><button data-span="pct">Day</button><button data-span="week">Week</button><button data-span="month">Month</button></div>
+<div class="seg" id="orderBar" role="group" aria-label="Order"><button data-order="move">Movers</button><button data-order="volume">Volume</button><button data-order="name">A–Z</button></div>
+<label class="pick">Sector <select id="sectorPick"><option value="">All sectors</option></select></label>
+<p id="boardNote" aria-live="polite"></p></div>
+<div id="tiles"></div>
+<button id="allTiles" hidden></button>
+</div>
+<div id="ledger"></div>
+<p class="wallFoot" id="wallFoot"></p>
+</div></div>
+<div class="observatory"><div class="console framed">
+<section id="priceStudy">
+<div class="studyHead"><div><h3>Price action</h3><p id="studyStock"></p></div><div class="candleOpts"><a id="tradeLink" href="#trade/NVDA">Trade NVDA</a><label class="pick">Stock <select id="stockPick"></select></label><div id="lengthBar" role="group" aria-label="Candles shown"><button data-size="36">36</button><button data-size="78">78</button><button data-size="156">156</button></div></div></div>
+<div id="ohlc"></div>
+<div id="plotFrame"><svg id="bars" tabindex="0" role="slider" aria-label="Five-minute price candles, use arrow keys" aria-valuemin="1"></svg><div id="priceLabels"></div><div id="timeLabels"></div><p id="plotState" role="status"></p></div>
+<div id="barFoot"><span id="barSource"></span><span>5 min · UTC · Regular sessions only</span></div>
+</section>
+<div id="metrics"></div>
+<section class="history">
+<div class="historyTop"><h3>Against the fair price</h3><div id="ranges" role="group" aria-label="Scale"></div></div>
+<div id="track"></div>
+<div class="legend"><span class="Buy">Below fair</span><span class="Kept">Within 0.1%</span><span class="Sell">Above fair</span><span id="eventCount"></span></div>
+</section>
+<div id="note" aria-live="polite"></div>
+</div></div>
+<div id="live"><div class="dawn" aria-hidden="true"></div>
+<div class="liveHead"><div><small>Your wallet · Your rules</small><h2>Your <em>funds</em></h2><p>A fund writes orders by your rules. Each step leaves a receipt with its reason, and only you can see them.</p></div><a class="solid" href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a></div>
+<div id="liveFunds"><p class="reading">Taking the first reading…</p></div></div>
+<div class="catalog" id="catalog">
+<div class="catalogHead"><div><small>Ondo tokens on Ethereum</small><h2>All 39 <em>stocks</em></h2></div>
+<div class="tabs"><button id="all" onclick="directory('all')">All stocks</button><button id="mine" onclick="directory('mine')">Watchlist</button></div></div>
+<div class="drawer">
+<div class="tools"><input id="query" type="search" placeholder="Search a company or ticker" aria-label="Search a company or ticker"><select id="asset" aria-label="Filter by sector"><option value="">All sectors</option></select><select id="sort" aria-label="Sort stocks"><option value="name">Name A–Z</option><option value="day">Biggest move today</option><option value="gap">Closest to fair price</option></select></div>
+<div id="rows"></div>
+</div></div>
+<div class="shore" aria-hidden="true"></div>
+</section>
+<section id="equities">
+<div class="conservatory"><div class="glass"><div class="grove" aria-hidden="true"></div><svg id="vine" role="img"></svg><div id="vineLabels" aria-hidden="true"></div></div>
+<div id="stocks" role="group" aria-label="Quick picks"></div></div>
+<div class="specimen framed"><h2>Buy a <em>stock</em></h2>
+<label class="pick">Stock <select id="tradePick"></select></label>
+<div id="specimen"></div>
+<p class="credit"><span id="asof"></span> · <a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance ↗</a></p></div>
+</section>
+<section id="activity"><div class="almanac">
+<div class="flyleaf"><h2>From rule <em>to receipt</em></h2><p>Real money moves in one place only: your wallet, when you sign. Everything before that is a written order.</p><a class="outline" href="#docs">Read how it works</a></div>
+<ol id="feed">
+<li class="leafRow"><b class="no">1</b><span class="deed">A rule of your fund, your AI or you write an order.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Order</span></li>
+<li class="leafRow"><b class="no">2</b><span class="deed">It waits in Portfolio for up to a day, with its reason.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Merovant</span></li>
+<li class="leafRow"><b class="no">3</b><span class="deed">You see a fresh price and sign in your own wallet.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>You</span></li>
+<li class="leafRow"><b class="no">4</b><span class="deed">It fills at your minimum or better, or not at all.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>CoW Protocol</span></li>
+<li class="leafRow"><b class="no">5</b><span class="deed">The tokens arrive in your wallet and the fund notes a receipt.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg>Receipt</span></li>
+<li class="leafRow"><b class="no">6</b><span class="deed">No signature, no trade. A stop loss waits for you too.</span><span class="by"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg>Always</span></li>
+</ol></div>
+</section>
+<section id="connect"><div class="landscape" aria-hidden="true"></div>
+<div class="signal"><h2>Inside the <em>console</em></h2>
+<p>Try the tools an AI gets here, in plain commands. Then connect your own and let it write orders for you to sign.</p>
+<div class="commands">
+<button onclick="terminal('quote NVDA')"><code>quote NVDA</code><span>Price and a month of closes</span></button><button onclick="terminal('session')"><code>session</code><span>All stocks on one trading day</span></button>
+<button onclick="terminal('token NVDA 100')"><code>token NVDA 100</code><span>The price on Ethereum right now</span></button><button onclick="terminal('start')"><code>start</code><span>What your AI reads first</span></button></div>
+<button class="outline" onclick="terminal()"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg>Open console</button> <a class="outline" href="#mcp">Connect your AI</a></div>
+
+</section>
+</div>
+<div id="workspace" hidden></div>
+<div class="sitefoot"><div class="tide" aria-hidden="true"></div>
+<div class="colophon"><a href="#home" class="signature">Merovant</a><p>Tokenized US stocks, signed by you.</p></div>
+<div><h3>Platform</h3><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg>Explore stocks</a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg>Control</a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Trade</a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Portfolio</a></div>
+<div><h3>Resources</h3><a href="#docs"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a><a href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg>AI agents · MCP</a><a href="#activity"><svg class="ico" aria-hidden="true"><use href="#i-mere"/></svg>How an order works</a><button id="lite" aria-pressed="false">Lite mode · Off</button></div>
+<div><h3>Legal · Italia</h3><a href="#terms">Terms of use</a><a href="#agreement">User agreement</a><a href="#privacy">Privacy & cookies</a><a href="#risk">Risk disclosure</a></div>
+<div class="copyright"><span>© 2026 Merovant. All rights reserved.</span><span>Preview · Not investment advice</span><a href="#home">Back to top ↑</a></div>
+</div>
+<dialog id="panel"><button class="close" aria-label="Close" onclick="panel.close()">×</button><div id="body"></div></dialog>
+<script src="snapshot.js"></script><script src="app.js"></script><script src="logos.js"></script><script src="stocks.js"></script><script src="explore.js"></script><script src="docs.js"></script><script src="live.js"></script><script src="terminal.js"></script><script src="chat.js"></script><script src="agents.js"></script><script src="swap.js"></script><script src="orders.js"></script><script src="desk.js"></script><script src="bars.js"></script><script src="motion.js"></script><script src="observatory.js"></script><script src="wall.js"></script><script src="home.js"></script></body></html>
+

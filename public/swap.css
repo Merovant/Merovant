@@ -1,0 +1,61 @@
+/* Token tab on the Trade page */
+.deskGrid{align-items:start}
+@media(min-width:941px){.deskGrid .chart{position:sticky;top:122px}}
+#ticket .line b,.proof b{font:inherit;font-weight:700}
+.youGet{margin:4px 0 6px}
+.youGet strong{display:block;font:400 clamp(27px,2.4vw,38px)/1.15 Jet,monospace;letter-spacing:-.05em;margin-top:6px;overflow-wrap:anywhere}
+.youGet i{font:500 15px Jet,monospace;letter-spacing:0}
+#ticket .line{align-items:baseline;margin:11px 0}
+#ticket .line small{display:block;font-size:11px;letter-spacing:0;text-transform:none;opacity:.75;margin-top:3px}
+#ticket .line span:last-child{text-align:right;flex-shrink:0}
+#estimate{min-height:330px;transition:opacity .2s}
+#estimate[aria-busy=true]{opacity:.55}
+.tokenRuler{display:block;width:100%;height:auto;margin:14px 0 6px;overflow:visible}
+.tokenRuler .rule{stroke:currentColor;stroke-opacity:.35;fill:none}
+.tokenRuler .fairMark{stroke:currentColor;stroke-width:1.6}
+.tokenRuler .gap{stroke:#b28a46;stroke-width:3}
+.tokenRuler .poolMark{fill:#b28a46;stroke:currentColor;stroke-width:.8}
+.tokenRuler text{font:11px Jet,monospace;fill:currentColor}
+#workspace .tokenNote{font-size:14px;line-height:1.5;margin:14px 0 6px;padding:11px 14px;border-left:3px solid #35784d;background:#35784d14}
+#workspace .tokenNote.warn{border-color:#b28a46;background:#b28a4622}
+#workspace .tokenNote.stop{border-color:#a0392b;background:#a0392b17}
+.tokenActions{display:grid;gap:10px;margin-top:14px}
+.tokenActions button{width:100%;min-height:46px;justify-content:center}
+.tokenActions button:disabled{opacity:.45;cursor:not-allowed}
+.proof{margin:14px 0 0;padding:0;list-style:none;counter-reset:p}
+.proof li{counter-increment:p;position:relative;padding:0 0 12px 34px;font-size:14px;line-height:1.5}
+.proof li:before{content:counter(p);position:absolute;left:0;top:-1px;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font:11px Jet,monospace}
+.proof li:not(:last-child):after{content:"";position:absolute;left:11px;top:23px;bottom:1px;border-left:1px solid currentColor;opacity:.4}
+.agree{display:flex;gap:12px;align-items:start;margin:20px 0 8px;font-size:14px;line-height:1.5}
+.agree input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#213a2c}
+.agree a{display:inline;text-decoration:underline}
+/* Real orders */
+#panel .tokenNote{font-size:14px;line-height:1.5;margin:14px 0 6px;padding:11px 14px;border-left:3px solid #35784d;background:#35784d14}
+#panel .tokenNote.warn{border-color:#b28a46;background:#b28a4622}
+#panel .tokenNote.stop{border-color:#a0392b;background:#a0392b17}
+#workspace .limitRow{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin:14px 0 20px}
+.limitRow label{display:block;font-size:13px}.limitRow span{display:block;margin-bottom:6px}
+.limitRow :is(input,select){width:100%;height:48px;padding:0 12px;border:1px solid #b28a46aa;background:#fffdf6;color:inherit;font:16px Jet,monospace;border-radius:0}
+.deskPart{margin:34px 0 14px}
+#realDesk{margin-bottom:46px}#realDesk .deskPart{margin-top:8px}
+#realDesk h4{margin:28px 0 4px;font:400 23px S,"Instrument Serif",serif}
+#realDesk .record span{margin-left:auto}#realDesk .record .outline{min-height:44px;padding:0 18px}
+#realDesk>.solid{margin-top:18px}
+.realOrders{list-style:none;margin:0;padding:0}
+.realOrder{display:flex;gap:14px;align-items:flex-start;padding:16px 2px;border-bottom:1px solid var(--line)}
+.realOrder>img,.realOrder>svg{width:30px;height:30px;flex:none}
+.realOrder>div:not(.orderDo){flex:1;min-width:0}
+.realOrder b{font:500 15px/1.4 Inter,sans-serif;display:block}
+.realOrder small{display:block;font:12px/1.6 Jet,monospace;letter-spacing:0;text-transform:none}
+.said{margin:8px 0 0!important;padding-left:12px;border-left:2px solid #b28a46;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.said i{display:block;font-size:12px;opacity:.75;font-style:normal}
+.orderNote{margin:6px 0 0!important;font-size:13px}.orderNote:empty{display:none}
+.orderDo{display:grid;gap:8px;justify-items:end;text-align:right;font-size:13px}
+#workspace .orderDo :is(button){min-height:44px;padding:0 18px}
+.realOrder.proposed{background:#b28a4614;padding-inline:14px}
+.agentWord{margin:14px 0;padding:10px 14px;border-left:3px solid #b28a46;background:#b28a4618}
+.agentWord p{margin:4px 0 0;overflow-wrap:anywhere}
+#nav a[data-waiting] span:after{content:attr(data-count);display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#b28a46;color:#14211c;font:700 11px Jet,monospace}
+@media(max-width:560px){.realOrder{flex-wrap:wrap}.realOrder .orderDo{width:100%;display:flex;justify-content:space-between;align-items:center}}
+#ticket .nextUp{margin:12px 0 18px;padding-left:20px;font-size:15px;line-height:1.5}
+#ticket .nextUp li{margin:9px 0}

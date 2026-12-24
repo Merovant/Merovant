@@ -1,0 +1,79 @@
+#wallet{border:0;background:#20382b;color:#fff4d8;border-radius:100px;padding:7px 21px 7px 8px;box-shadow:0 4px 14px #35301818}
+#wallet:hover{background:#46593b;transform:translateY(-2px)}
+#wallet .gem{display:grid;place-items:center;border:1px solid #e6cc867d;color:#f6d990;border-radius:100%;width:32px;height:32px;font:23px Georgia}
+.evening #wallet{box-shadow:0 0 0 1px #e6cc8680}
+#home{min-height:max(670px,calc(100svh - 58px))}
+.art:after{background:linear-gradient(0deg,#090e0c,transparent 19%),linear-gradient(110deg,#fffbed61,transparent 68%)}
+#tape{background:#090e0c;color:#f9eed8;--line:#f8eaca33}
+#tape,.rail,#strip,#strip>div{display:flex;align-items:center}
+#tape{height:58px;border-block:1px solid var(--line)}
+#pause{width:62px;flex-shrink:0;height:100%;border-right:1px solid var(--line);color:#e8c790}
+.rail{overflow:hidden;}
+#strip{animation:roll 54s linear infinite;width:max-content}
+#strip button{padding:18px 26px;white-space:nowrap;font:14px Consolas,monospace}
+#strip button span:first-child{color:#e5e2d5}
+#strip:hover,#strip:focus-within{animation-play-state:paused}
+@keyframes roll{to{transform:translateX(-50%)}}
+.up{color:#96d6a4}.down{color:#f09884}
+dialog .up{color:#24623d}dialog .down{color:#9e3f2a}
+.plot{width:100%;height:130px;margin:12px 0 22px;background:repeating-linear-gradient(#21361a1c 0 1px,transparent 1px 32px)}
+#connect{position:relative;isolation:isolate;overflow:hidden;min-height:74svh;padding-top:13vh;background:#0a150f;gap:0;justify-content:space-between}
+.landscape{background:url(valley.webp) center/cover;animation:breathe 22s ease-in-out infinite alternate}
+.landscape:after{background:linear-gradient(90deg,#05120e9e,transparent 70%),linear-gradient(0deg,#04110ef5,transparent 65%)}
+@keyframes breathe{to{transform:scale(1.09) translateX(-1%)}}
+.commands{background:#0b1713e6;backdrop-filter:none;padding:32px;border:1px solid var(--line)}
+#connect .outline{background:#0d1b14aa}
+#connect .outline:hover{background:#faf1d3}
+#connect p,#connect h2{text-shadow:0 2px 6px #000b}
+.arrived h2,.arrived .commands,.arrived #rows{animation:enter .85s both}
+@media(max-width:1120px){nav{gap:18px;left:46%}.controls{gap:3px}}
+@media(max-width:960px){nav{display:none}}
+@media(max-width:850px){
+#home{min-height:max(730px,calc(100svh - 48px))}
+#tape{height:48px}#pause{width:44px}
+#wallet{padding:6px 12px 6px 6px;font-size:13px}#wallet .gem{display:grid;width:24px;height:24px;font-size:18px}
+.art:after{background:linear-gradient(#faebcc max(44%,360px),transparent max(51%,415px)),linear-gradient(0deg,#090e0c,transparent 16%)}
+#connect{padding-top:90px}.commands{padding:20px}
+}
+@media(max-width:370px){#wallet .gem{display:none}#wallet{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rail{overflow-x:auto}#pause{display:none}}
+#home h1{font-size:clamp(64px,min(6.6vw,11svh),128px)}
+#home main{margin-top:42px}
+#home .actions{margin-top:26px}
+#strip img,#stocks img,dialog img{border-radius:50%}
+.intro{max-width:38em}
+#equities{background:#14231d;color:#faf3de;display:grid;grid-template-columns:37% 1fr;gap:8%;padding:100px 8%;align-items:center}
+#equities em,#equities small,#equities button:hover,#equities a:hover{color:#d9bd82}
+#equities p{font-size:16px;max-width:30em;color:#d4d7c8}
+.plate{position:sticky;top:7vh;align-self:start;padding:9px;border:1px solid #d6bd8859;border-radius:50vw 50vw 0 0}
+.plate .scene{aspect-ratio:.83;border-radius:50vw 50vw 0 0;background:none}
+.plate .scene:before{background-size:365% 100%}
+.plate .scene:after{border-radius:inherit}
+.plate small{justify-content:center;padding:20px 0}
+#stocks{margin:28px 0}
+#stocks button{width:100%;display:grid;grid-template-columns:36px 1.3fr 1fr 85px 65px 20px;text-align:right;border-top:1px solid #fff3;padding:18px 0;font:15px Consolas,monospace}
+#stocks button:last-child{border-bottom:1px solid #fff3}
+#stocks button>span:first-of-type{text-align:left;font:21px Georgia}
+#stocks button small{margin-top:4px;font-size:10px}
+#stocks .plot{height:31px;background:none;color:#b8c5ab;margin:0}
+#stocks img{width:33px;height:33px}
+.credit,.credit a,dialog p.credit{font:12px/1.6 Arial;color:inherit;opacity:.81;margin-top:18px}
+.credit a{display:inline;text-decoration:underline}
+.qty{display:flex;align-items:center;gap:15px}
+.qty input{width:105px;border:1px solid var(--line);margin:0;border-radius:8px}
+button:disabled{opacity:.42;cursor:default}
+#notice{font:15px/1.5 Arial}
+.arrived .plate{animation:enter 1s both}
+@media(max-width:1100px){#stocks .plot{display:none}#stocks button{grid-template-columns:36px 1fr 76px 60px 20px}}
+@media(max-width:850px){
+#home h1{font-size:clamp(32px,11vw,57px)}
+#home main{margin-top:100px}
+#home .actions{margin-top:16px}
+#equities{display:block;padding:62px 6%}
+.plate{position:relative;top:auto;width:min(78%,330px);margin:0 auto 50px}
+.plate small{font-size:10px;letter-spacing:1px}
+#stocks button{font-size:14px;grid-template-columns:32px 1fr 66px 56px;gap:7px}
+#stocks b{display:none}#stocks button>span:first-of-type{font-size:18px}
+#stocks img{width:28px;height:28px}
+}
+

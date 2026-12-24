@@ -1,0 +1,112 @@
+header button,header #profile span,header #wallet .gem,header #wallet,#landing button,#landing .solid,#landing input,#landing select,#landing #ranges,#landing .name b,.sitefoot button,dialog button,dialog input,dialog select{border-radius:0!important}
+header #wallet{padding:7px 16px 7px 8px;box-shadow:none}
+header #wallet .gem{border:none;border-right:1px solid #ffffff44;padding-right:7px}
+header #profile,header #dusk,header #menu{height:38px;border:1px solid var(--line);padding:0 10px}
+header #profile span{background:none;width:auto}
+header #dusk{width:38px;padding:0}
+#home{min-height:max(715px,calc(100svh - 120px));padding-bottom:144px}
+#home main{margin:28px 0 0 7%;animation:none}
+#home main>*{animation:unfold .9s both}
+#home h1{font-size:clamp(58px,min(6.6vw,9.5svh),136px);animation-delay:.11s}
+#home main p{animation-delay:.24s}
+#home main .actions{animation-delay:.35s}
+#home main>small:after{content:'';width:92px;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.48}
+#home .solid b{transition:transform .35s}
+#home .solid:hover b{transform:translateX(6px)}
+#home .actions a:last-child{border:0;background:none}
+#home footer{left:7%;width:86%;bottom:21px}
+#home .atlas{position:absolute;width:min(42vw,66vh);top:29%;left:75%;transform:translate(-50%,-50%);pointer-events:none;color:#745621a1;mix-blend-mode:normal;z-index:-1}
+.atlas svg{display:block;width:100%;stroke:currentColor;stroke-width:1}
+.brass{transform-origin:center;animation:rotateRing 135s linear infinite;opacity:.72}
+#trail{stroke-dasharray:820;animation:tracing 8s ease-out 1}
+.evening .atlas{mix-blend-mode:normal!important;color:#ffc66d99!important}
+.lightDust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lightDust i{position:absolute;width:3px;height:3px;background:#ffe4a3;box-shadow:0 0 9px 2px #f6c26c;animation:lift 9s ease infinite;opacity:0}
+@keyframes lift{0%{opacity:0}40%{opacity:.86}to{transform:translate(-32px,-100px);opacity:0}}
+@keyframes tracing{0%{stroke-dashoffset:820}80%,100%{stroke-dashoffset:0}}
+@keyframes rotateRing{to{transform:rotate(360deg)}}
+@keyframes unfold{from{opacity:0;transform:translateY(12px);filter:blur(4px)}}
+.process{position:absolute;bottom:65px;left:7%;width:86%;display:flex;align-items:stretch;color:#fcf5e1;background:linear-gradient(105deg,#0c201bf7,#10231dc9);backdrop-filter:none;border:1px solid #e6d9ac73;box-shadow:0 9px 26px #16211328;animation:unfold .9s .5s both}
+#mini{flex-direction:column;align-items:start;gap:6px;padding:12px 1.8vw;border-right:1px solid #fff3;width:19%;font:10px Jet;letter-spacing:1.6px}
+#mini span:after{content:' ↘';color:#dcbb77}
+#miniBars{height:41px;width:100%;overflow:visible}
+.pathway{flex:1;display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch}
+.pathway button{position:relative;display:flex;flex-direction:column;align-items:start;padding:19px 0 19px 2.2vw;gap:8px;white-space:nowrap}
+.pathway button span{font-size:clamp(12px,1vw,18px)}
+.pathway small{color:#d9c799;font-size:10px;letter-spacing:1.5px}
+.pathway button:not(:last-child):after{content:'→';position:absolute;right:-.5em;color:#d4be85;font-size:18px;top:39%}
+.pathway button[aria-pressed=true]{background:#e3c88a15}
+.pathway button[aria-pressed=true]:before{content:'';position:absolute;bottom:0;left:0;height:2px;background:#e4bf70;width:100%;transform-origin:left;animation:send 3.4s linear both}
+@keyframes send{from{transform:scaleX(0)}}
+.pathEnd{display:flex;align-items:center;gap:14px;padding:0 1.7vw;border-left:1px solid #fff3}
+.pathEnd :is(a,button){font-size:13px}
+#sequence{border:1px solid #fff5;width:29px;height:29px;font-size:12px}
+.process button:hover{color:#f2d492}
+#home.still *,#home.still *:before{animation-play-state:paused!important}
+#home.still .pathway button[aria-pressed=true]:before{animation:none}
+#priceStudy{padding:52px 0 34px;border-bottom:1px solid #fff2}
+.studyHead,.candleOpts,#ohlc,#barFoot,#timeLabels,#lengthBar,#symbolsBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.studyHead,#barFoot,#timeLabels{justify-content:space-between}
+.studyHead small{color:#d7bf8f}
+.studyHead h3{margin:10px 0;font:38px Georgia;letter-spacing:-1.6px}
+#lengthBar,#symbolsBar{border:1px solid #fff3;gap:0}
+.candleOpts button{padding:10px 15px;font:12px Jet}
+.candleOpts button[aria-pressed=true]{background:#e4c990;color:#122218}
+#ohlc,#barFoot,#timeLabels,#priceLabels{font:12px Jet;color:#b1bfba}
+#ohlc{margin:24px 0 19px;gap:22px;color:#ece3cf}
+#ohlc span:first-child{color:#e4c990}
+#plotFrame{display:flex;gap:14px;height:clamp(200px,27vh,350px)}
+#bars{width:100%;min-width:0;height:100%;touch-action:pan-y;cursor:crosshair;background:repeating-linear-gradient(#ffffff16 0 1px,transparent 1px 25%),repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 12.5%);border-bottom:1px solid #fff2}
+.stick{animation:growStick .38s var(--delay) both;transform-box:fill-box;transform-origin:center}
+@keyframes growStick{from{opacity:0;transform:scaleY(.08)}}
+#priceLabels{display:flex;flex-direction:column;justify-content:space-between}
+#timeLabels{margin:12px 58px 25px 0}
+#barFoot{font-size:11px}
+@media(max-width:1100px){
+.pathEnd{flex-direction:column;justify-content:center;gap:7px}
+.pathway button{padding-left:1.4vw}
+#mini{width:16%}
+.process{left:5%;width:90%}
+}
+@media(max-width:850px){
+#home{padding:0;min-height:max(840px,calc(100svh - 110px))}
+#home main{margin:42px 6% 0}
+#home h1{font-size:clamp(34px,11vw,57px)}
+#home .atlas{display:none}
+#home .art{background-position:82% 84%;background-size:auto 50%}
+#home .art:after{background:linear-gradient(#faebcc 41%,transparent 50%),linear-gradient(0deg,#090e0c 6%,transparent 35%)}
+.process{display:grid;grid-template-columns:1fr auto;bottom:52px}
+#mini{flex-direction:row;align-items:center;width:auto;gap:10px;padding:10px 14px;white-space:nowrap}
+#miniBars{height:32px;max-width:130px;min-width:0;width:40%}
+.pathway{grid-column:1/-1;grid-row:2;border-top:1px solid #fff3}
+.pathway button{padding:15px 10px;white-space:normal;text-align:left;justify-content:start}
+.pathway button span{font-size:12px;line-height:1.5}
+.pathway small{font-size:9px;letter-spacing:0}
+.pathway button:not(:last-child):after{font-size:12px;top:13px}
+.pathEnd{flex-direction:row;padding:0 10px;border:0}
+.pathEnd :is(a,button){font-size:11px}
+#home footer{bottom:18px}
+#timeLabels span:nth-child(even){display:none}
+#timeLabels,#ohlc,#priceLabels{font-size:10px}
+#ohlc{gap:10px}
+#ohlc span:first-child{width:100%}
+.candleOpts button{padding:10px}
+}
+@media(max-width:520px){
+header #profile,header #dusk,header #menu{padding:0 6px;width:30px;height:34px}
+header #wallet{padding:10px}
+#timeLabels span:nth-child(3){display:none}
+#ohlc{font-size:9px;gap:7px}
+#mini{padding:7px 9px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.pathway button:before{animation:none!important}}
+@media(max-width:850px){.lightDust{inset:47% 0 15%}}
+#home.still main>* ,#home.still .process{animation:none}
+
+#home:not(.onScreen) :is(.brass,.art,.lightDust i,.stars span,#trail),#connect:not(.onScreen) .landscape,#tape:not(.onScreen) #strip,body:has(dialog[open]) :is(.brass,.art,.lightDust i,.stars span,#trail,.landscape,#strip){animation-play-state:paused!important}
+#home:not(.evening) .stars{display:none}
+#home:not(.onScreen) .pathway button:before{animation-play-state:paused}
+@media(max-width:850px){.art,.landscape{animation:none}.lightDust i:nth-child(even){display:none}}
+.lite,.lite *,.lite *:before,.lite *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.lite .rail{overflow-x:auto}
+.lite #pause,.lite #sequence,.lite .lightDust,.lite .stars{display:none}

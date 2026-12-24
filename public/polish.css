@@ -1,0 +1,230 @@
+/* Loaded last. Brings Trade, Portfolio, Build, Control, the fund page, Docs and the dialogs to the language of Home and MCP:
+   Instrument Serif headings, square double-framed buttons, hairlines, a graduated rule and the engravings. Light paper only. */
+#workspace{--leaf:#fffdf6;--paper:#f8f5eb;--mark:#745621;--rim:#b28a4680;--soft:#4c5a4c;--pine:#203727;max-width:1440px;padding-top:34px}
+#workspace[data-view]:not([data-view=mcp]) h2{font:400 clamp(44px,4.4vw,68px)/1 var(--display);letter-spacing:-.015em;margin:8px 0 0;overflow-wrap:anywhere}
+#workspace:not([data-view=mcp]) h2 em{font-style:italic;color:#46593b}
+#workspace:not([data-view=mcp]) small{color:var(--mark)}
+#workspace[data-view]:not([data-view=mcp]) p.credit{font:12px/1.65 Inter,sans-serif;color:var(--soft);opacity:1}
+#workspace:not([data-view=mcp]) :is(input,select,button,a,summary):focus-visible{outline:2px solid var(--mark,#745621);outline-offset:2px}
+
+/* Page head: kicker, serif title, and the rim of the instrument under both */
+.pageHead{position:relative;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px 24px;padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid var(--rim)}
+.pageHead>div{min-width:0}
+.pageHead:after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;pointer-events:none;color:var(--mark);opacity:.55;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 60px) 0 100%/100% 7px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 12px) 0 100%/100% 3px no-repeat}
+.pageHead>a{min-height:36px;font-size:14px;border-bottom:1px solid var(--rim)}
+.pageHead small{font-size:11px}
+
+/* Buttons: square, brass edge, an inner line on the filled ones */
+#workspace:not([data-view=mcp]) :is(.solid,.outline),#panel:not(.console) .solid,#panel:not(.console) .bar button{border-radius:0;min-height:48px;padding:0 24px;gap:12px;font-size:15px;border:1px solid #b28a46}
+#workspace:not([data-view=mcp]) .solid,#panel:not(.console) .solid{background:#203727;color:#fff6df;outline:1px solid #e4c99066;outline-offset:-5px}
+#workspace:not([data-view=mcp]) .solid:hover,#panel:not(.console) .solid:hover{background:#345040;color:#fff}
+#workspace:not([data-view=mcp]) .outline,#panel:not(.console) .bar button:not(.solid){background:transparent;color:#202f23}
+#workspace:not([data-view=mcp]) .outline:hover,#panel:not(.console) .bar button:not(.solid):hover{background:#203727;color:#fff6df}
+#workspace:not([data-view=mcp]) :is(.solid,.outline):disabled{opacity:.55;transform:none;cursor:not-allowed}
+#workspace:not([data-view=mcp]) .solid:focus-visible,#panel:not(.console) .solid:focus-visible{outline:2px solid #745621;outline-offset:2px}
+
+/* Leaves: the paper cards */
+#workspace:not([data-view=mcp]) :is(.chart,#ticket){background:var(--leaf);border:1px solid var(--rim);border-radius:0;box-shadow:0 0 0 4px var(--paper),0 0 0 5px #b28a4640}
+#workspace:not([data-view=mcp]) .deskGrid{gap:30px;padding:5px}
+#workspace:not([data-view=mcp]) .summary{border-block:1px solid var(--rim);gap:0;padding:0;margin:0 0 30px}
+#workspace:not([data-view=mcp]) .summary>div{padding:16px 18px;border-left:1px solid var(--line)}
+#workspace:not([data-view=mcp]) .summary>div:first-child{border-left:0;padding-left:0}
+#workspace:not([data-view=mcp]) .summary strong{font-size:clamp(18px,1.8vw,28px)}
+#workspace:not([data-view=mcp]) .chart .summary{margin:22px 0 12px}
+#workspace:not([data-view=mcp]) .chart .summary>div{padding:12px}
+#workspace:not([data-view=mcp]) .chart .summary>div:first-child{padding-left:0}
+#workspace:not([data-view=mcp]) .chart .summary strong,#workspace:not([data-view=mcp]) #ticket .summary strong{font-size:18px}
+#workspace:not([data-view=mcp]) h3{font:400 clamp(28px,2.4vw,34px)/1.1 var(--display);letter-spacing:-.01em;margin:34px 0 14px}
+
+/* Switches and stock strip */
+#workspace:not([data-view=mcp]) .switch{border-radius:0;background:transparent;border:1px solid var(--rim);padding:3px;gap:3px;margin-bottom:18px}
+#workspace:not([data-view=mcp]) .switch button{border-radius:0;min-height:40px}
+#workspace:not([data-view=mcp]) .switch button[aria-pressed=true]{background:#203727;color:#fff8df;box-shadow:inset 0 -3px #b28a46}
+#workspace:not([data-view=mcp]) .sides button:last-child[aria-pressed=true]{background:#8c3a2e}
+#workspace:not([data-view=mcp]) .chartHead button{border-radius:0;min-width:38px;min-height:32px;border:1px solid transparent}
+#workspace:not([data-view=mcp]) .chartHead button[aria-pressed=true]{border-color:#b28a46}
+#workspace:not([data-view=mcp]) .symbols{gap:0;padding:0 0 8px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+#workspace:not([data-view=mcp]) .symbols a{border:0;border-right:1px solid var(--line);border-radius:0;padding:0 16px;min-height:46px}
+#workspace:not([data-view=mcp]) .symbols a:hover{background:#b28a4618}
+#workspace:not([data-view=mcp]) .symbols a.chosen{background:#203727;color:#fff8df;box-shadow:inset 0 -3px #b28a46}
+#workspace:not([data-view=mcp]) .pickRow label{font:italic 20px var(--display)}
+#workspace:not([data-view=mcp]) .pickRow select,#workspace:not([data-view=mcp]) .quantity,#workspace:not([data-view=mcp]) .fields input:not([type=checkbox]),#workspace:not([data-view=mcp]) .fields select{border-radius:0;border-color:var(--rim);background:var(--leaf)}
+#workspace:not([data-view=mcp]) .quantity:focus-within{outline:2px solid var(--mark);outline-offset:1px}
+#workspace:not([data-view=mcp]) .quantity input:focus-visible{outline:0}
+#workspace:not([data-view=mcp]) .quantity button{min-height:36px;padding:0 4px;text-decoration:underline;text-decoration-color:#b28a46;text-underline-offset:4px}
+#workspace:not([data-view=mcp]) #estimate:not([aria-busy]){min-height:0;margin:4px 0 14px}
+#workspace:not([data-view=mcp]) #estimate:not([aria-busy]) .line{margin:0;padding:10px 0;border-bottom:1px dotted #745621aa}
+#workspace:not([data-view=mcp]) #estimate:not([aria-busy]) .line:last-child{font-weight:600}
+#workspace:not([data-view=mcp]) #feedback:empty{display:none}
+#workspace:not([data-view=mcp]) .atPrice{display:none}
+#workspace:not([data-view=mcp]) .tradeFoot button{font-family:Jet,monospace}
+
+/* Portfolio */
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px}
+.ledger>section{min-width:0}
+.ledger h3{padding-bottom:10px;border-bottom:3px double var(--rim)}
+#workspace:not([data-view=mcp]) .ledger h3{margin:0 0 6px}
+#workspace:not([data-view=mcp]) .record:not(.agentKey){display:flex;gap:14px;margin:0;padding:14px 2px;border-bottom:1px solid var(--line);min-height:62px;justify-content:start}
+#workspace:not([data-view=mcp]) a.record:hover{background:#b28a4614}
+.record b{display:block;min-width:0;font:500 15px/1.4 Inter,sans-serif;text-align:left}
+#workspace:not([data-view=mcp]) .record b small{display:block;font:12px/1.5 Jet,monospace;letter-spacing:0;text-transform:none;color:var(--soft);margin-top:2px}
+.record>span{margin-left:auto;font:15px Jet,monospace;text-align:right;white-space:nowrap}
+#workspace:not([data-view=mcp]) .record img{width:30px;height:30px;flex:none}
+.ledger>section>.solid{margin-top:20px}
+.ledger>section>.outline{margin-top:6px}
+#workspace:not([data-view=mcp]) .blankLines{min-height:176px;background:repeating-linear-gradient(transparent 0 43px,#25362620 43px 44px)}
+#workspace:not([data-view=mcp]) .blankLines p{font:italic 22px/44px var(--display);margin:0;color:var(--soft)}
+
+/* Empty state: a small arched engraving beside the words */
+.emptyPlate{display:flex;align-items:center;gap:30px;padding:24px 0}
+.plateArt{flex:none;width:152px;height:196px;border-radius:76px 76px 0 0;border:1px solid #b28a46;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px #b28a4699}
+.plateArt.s-grove{background-size:auto 104%;background-position:50% 0}
+.plateArt.s-keep{background-size:auto 150%;background-position:62% 0}
+.emptyPlate strong{display:block;font:italic 400 30px/1.1 var(--display);margin-bottom:8px}
+#workspace:not([data-view=mcp]) .emptyPlate p{margin:0 0 18px;max-width:28em}
+#mineList>.emptyPlate{justify-content:center;gap:56px;padding:44px 24px;border:1px solid var(--rim);background:var(--leaf);box-shadow:0 0 0 4px var(--paper),0 0 0 5px #b28a4640;margin:5px}
+#mineList>.emptyPlate .plateArt{width:230px;height:290px;border-radius:115px 115px 0 0;box-shadow:inset 0 0 0 6px var(--leaf),inset 0 0 0 7px #b28a4699}
+#mineList>.emptyPlate strong{font-size:clamp(32px,3.4vw,48px)}
+
+/* Control: the list of funds */
+.fundLedger{border-bottom:1px solid var(--rim)}
+#workspace:not([data-view=mcp]) a.directoryRow{padding:20px 10px;border-top-color:var(--rim);gap:0 14px}
+#workspace:not([data-view=mcp]) a.directoryRow:hover{background:#b28a4614}
+#workspace:not([data-view=mcp]) a.directoryRow>span{font:400 32px/1.1 var(--display);letter-spacing:-.01em;justify-content:start;overflow-wrap:anywhere;min-width:0}
+#workspace:not([data-view=mcp]) a.directoryRow b{font:20px Inter,sans-serif;color:var(--mark)}
+#workspace:not([data-view=mcp]) #mineList .bar{margin:28px 0 12px}
+
+/* Build: five templates, each with its engraving */
+#workspace:not([data-view=mcp]) .starts{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:28px}
+#workspace:not([data-view=mcp]) .starts button{display:grid;grid-template-columns:1fr;align-content:start;justify-items:start;gap:0;padding:8px 14px 16px;border:1px solid var(--rim);background:var(--leaf);color:#202f23}
+#workspace:not([data-view=mcp]) .starts .thumb{display:block;justify-self:stretch;height:92px;margin:0 -6px 12px;border:1px solid #b28a4699}
+#workspace:not([data-view=mcp]) .starts .thumb.s-spire{background-position:0 24%}
+#workspace:not([data-view=mcp]) .starts .thumb.s-grove{background-position:50% 14%}
+#workspace:not([data-view=mcp]) .starts .thumb.s-mere{background-position:100% 24%}
+#workspace:not([data-view=mcp]) .starts .thumb.s-lake{background-size:cover;background-position:80% 25%}
+#workspace:not([data-view=mcp]) .starts .thumb.s-keep{background-size:auto 260%;background-position:58% 12%}
+#workspace:not([data-view=mcp]) .starts strong{font:400 28px/1.1 var(--display);margin-bottom:6px}
+#workspace:not([data-view=mcp]) .starts .about{font-size:13px;line-height:1.5;color:var(--soft)}
+#workspace:not([data-view=mcp]) .starts button:hover{background:#f1eddd}
+#workspace:not([data-view=mcp]) .starts button[aria-pressed=true]{border-color:#203727;box-shadow:inset 0 0 0 1px #203727,inset 0 -4px #b28a46}
+#workspace:not([data-view=mcp]) .buildGrid .chart>.fields:first-child{margin-bottom:6px}
+#workspace:not([data-view=mcp]) .buildGrid h3{border-bottom:3px double var(--rim);padding-bottom:8px}
+#workspace:not([data-view=mcp]) .listHint{margin:0 0 16px}
+#workspace:not([data-view=mcp]) fieldset{border:1px solid var(--line);border-left:3px solid #b28a46;padding:16px 18px;background:#f8f5eb80}
+#workspace:not([data-view=mcp]) legend{float:left;width:100%;padding:0 0 10px;margin:0 0 14px;border-bottom:1px solid var(--line);font:400 23px/1.2 var(--display)}
+#workspace:not([data-view=mcp]) legend+*{clear:both}
+#workspace:not([data-view=mcp]) .drop{display:inline-flex;margin-top:10px}
+#workspace:not([data-view=mcp]) .addRule>span{width:100%;font:italic 19px var(--display)}
+#workspace:not([data-view=mcp]) .addRule button{min-height:40px;padding:0 13px;border-color:var(--rim)}
+#workspace:not([data-view=mcp]) .addRule button:hover{background:#203727;color:#fff6df}
+#workspace:not([data-view=mcp]) #ticket .wide{width:100%;margin-top:10px}
+#workspace:not([data-view=mcp]) .buildGrid #ticket{position:sticky;top:calc(var(--head) + 20px)}
+#workspace:not([data-view=mcp]) .fields input[type=checkbox]{accent-color:#203727}
+
+/* Fund page */
+#workspace:not([data-view=mcp]) .fundGrid h3{border-top:3px double var(--rim);padding-top:18px}
+#workspace:not([data-view=mcp]) #ticket ul{list-style:none;padding:0}
+#workspace:not([data-view=mcp]) #ticket ul li{padding:9px 0 9px 18px;position:relative;border-bottom:1px solid var(--line)}
+#workspace:not([data-view=mcp]) #ticket ul li:before{content:'';position:absolute;left:1px;top:18px;width:6px;height:6px;border:1px solid #745621;transform:rotate(45deg)}
+#workspace:not([data-view=mcp]) #ticket .line{margin:0;padding:9px 0;border-bottom:1px dotted #745621aa;gap:14px}
+#workspace:not([data-view=mcp]) #ticket .bar{margin:22px 0 8px;gap:10px;flex-wrap:wrap}
+#workspace:not([data-view=mcp]) #ticket .bar button{min-height:44px;padding:0 18px;border:1px solid #b28a46;border-radius:0}
+#workspace:not([data-view=mcp]) #ticket .bar .solid{background:#203727;color:#fff6df}
+#workspace:not([data-view=mcp]) .notice{background:#b28a4618;border-left:3px solid #b28a46}
+
+/* Docs */
+#workspace:not([data-view=mcp]) .docLayout{grid-template-columns:250px minmax(0,1fr);gap:6%;padding:6px 0}
+#workspace:not([data-view=mcp]) .docLayout aside{gap:22px;max-height:calc(100dvh - var(--head) - 50px);overflow:auto;top:calc(var(--head) + 22px);padding-right:6px}
+.docNav{display:flex;flex-direction:column;border-top:3px double var(--rim)}
+#workspace:not([data-view=mcp]) .docNav a{flex:none;justify-content:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 10px;min-height:44px;font:400 19px/1.2 var(--display)}
+#workspace:not([data-view=mcp]) .docNav a.chosen{background:#203727;color:#fff8df;box-shadow:inset 3px 0 #b28a46}
+.toc summary{cursor:pointer;font:11px Jet,monospace;letter-spacing:2px;text-transform:uppercase;color:var(--mark);padding:8px 0;min-height:36px}
+.toc button{display:flex;justify-content:start;text-align:left;width:100%;min-height:30px;padding:4px 0 4px 12px;border-left:1px solid var(--rim);font-size:13px;line-height:1.4;color:var(--soft)}
+.toc button:hover{border-left:3px solid #b28a46;padding-left:10px}
+#workspace:not([data-view=mcp]) article{max-width:720px;counter-reset:sec}
+#workspace:not([data-view=mcp]) article h2{margin:8px 0 28px;padding-bottom:20px;border-bottom:3px double var(--rim)}
+#workspace:not([data-view=mcp]) article h3{scroll-margin-top:calc(var(--head) + 18px);margin:40px 0 10px;font-size:29px}
+#workspace:not([data-view=mcp]) article h3:before{counter-increment:sec;content:counter(sec,decimal-leading-zero);display:inline-block;min-width:1.7em;margin-right:8px;font-style:italic;font-size:.72em;color:var(--mark)}
+#workspace:not([data-view=mcp]) article p{font-size:16.5px;line-height:1.75;max-width:66ch;color:#26362a;overflow-wrap:break-word}
+#workspace:not([data-view=mcp]) article>.solid{margin-top:20px}
+
+/* Dialogs (not the console) */
+#panel:not(.console){border-left:1px solid #b28a46;box-shadow:inset 0 0 0 7px #faf6e9,inset 0 0 0 8px #b28a4666}
+#panel:not(.console) h2{font:400 clamp(38px,5vw,52px)/1.05 var(--display);letter-spacing:-.015em;margin:12px 0 22px;padding-bottom:18px;border-bottom:3px double #b28a4680;overflow-wrap:anywhere}
+#panel:not(.console) small{color:#745621}
+#panel:not(.console) .bar{display:flex;flex-wrap:wrap;gap:10px}
+#panel:not(.console) .line{display:flex;justify-content:space-between;gap:16px;margin:0;padding:11px 0;border-bottom:1px dotted #745621aa}
+#panel .close{min-width:44px;min-height:44px;top:16px;right:18px}
+#panel :focus-visible{outline:2px solid #745621;outline-offset:2px}
+#panel.console :focus-visible{outline-color:#ffe9b8}
+
+/* five in a row down to the phone strip */
+@media(max-width:940px){
+#workspace:not([data-view=mcp]) .deskGrid{display:flex;flex-direction:column;gap:26px}
+#workspace:not([data-view=mcp]) .deskGrid>*{width:100%}
+#workspace:not([data-view=mcp]) .tradeGrid #ticket{order:-1}
+#workspace:not([data-view=mcp]) .tradeGrid .atPrice{display:flex;align-items:center;gap:10px;font:17px Jet,monospace;margin:0 0 12px}
+#workspace:not([data-view=mcp]) .tradeGrid .atPrice b{font-weight:600}
+#workspace:not([data-view=mcp]) .tradeGrid .atPrice img{width:24px;height:24px}
+#workspace:not([data-view=mcp]) .tradeGrid .atPrice span{font-size:14px}
+#workspace:not([data-view=mcp]) .buildGrid{display:block}
+#workspace:not([data-view=mcp]) .buildGrid #ticket{display:contents}
+#workspace:not([data-view=mcp]) .buildGrid #ticket>*{margin-inline:5px}
+#workspace:not([data-view=mcp]) .buildGrid #ticket>small{display:flex;margin-top:30px}
+#workspace:not([data-view=mcp]) .buildGrid #ticket .wide{width:calc(100% - 10px)}
+#workspace:not([data-view=mcp]) .buildGrid #launch{position:sticky;bottom:10px;z-index:5;box-shadow:0 8px 22px #0a161240}
+.ledger{grid-template-columns:minmax(0,1fr);gap:34px}
+#workspace:not([data-view=mcp]) .docLayout{display:block;padding:0}
+#workspace:not([data-view=mcp]) .docLayout aside{position:static;display:block;max-height:none;overflow:visible;margin-bottom:28px;padding:0}
+.docNav{flex-direction:row;overflow-x:auto;border-bottom:1px solid var(--rim);scrollbar-width:thin}
+#workspace:not([data-view=mcp]) .docNav a{white-space:nowrap;border:0;padding:0 14px;font-size:18px}
+.toc{border-bottom:1px solid var(--rim)}
+.toc summary{min-height:44px;padding:13px 0}
+.toc button{min-height:44px}
+}
+@media(max-width:600px){
+#workspace{padding:20px 5% 70px}
+#workspace[data-view]:not([data-view=mcp]) h2{font-size:40px}
+.pageHead{padding-bottom:16px;margin-bottom:18px}
+#workspace:not([data-view=mcp]) .summary>div{padding:11px 12px}
+#workspace:not([data-view=mcp]) .summary>div:nth-child(odd){border-left:0;padding-left:0}
+#workspace:not([data-view=mcp]) .chart .summary>div{border-left:0;padding:8px 8px 8px 0}
+#workspace:not([data-view=mcp]) .starts{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;margin:0 -5.5% 22px;padding:3px 5.5% 8px}
+#workspace:not([data-view=mcp]) .starts button{flex:0 0 168px;scroll-snap-align:start;padding:6px 10px 12px}
+#workspace:not([data-view=mcp]) .starts .thumb{height:58px;margin:0 -4px 8px}
+#workspace:not([data-view=mcp]) .starts .about{font-size:12px}
+#workspace:not([data-view=mcp]) .tradeGrid .switch{margin-bottom:10px}
+#workspace:not([data-view=mcp]) .tradeGrid #ticket{padding:16px}
+#workspace:not([data-view=mcp]) .tradeGrid #ticket>small{display:none}
+#workspace:not([data-view=mcp]) .tradeGrid .quantity{margin:6px 0 8px}
+#workspace:not([data-view=mcp]) .tradeGrid #estimate:not([aria-busy]) .line{padding:7px 0}
+#workspace:not([data-view=mcp]) .tradeGrid .pickRow{margin-bottom:8px}
+.emptyPlate{gap:18px;padding:16px 0}
+.plateArt{width:84px;height:118px;border-radius:42px 42px 0 0}
+.emptyPlate strong{font-size:25px}
+#mineList>.emptyPlate{flex-direction:column;text-align:center;gap:20px;padding:28px 18px}
+#mineList>.emptyPlate .plateArt{width:150px;height:190px;border-radius:75px 75px 0 0}
+#workspace:not([data-view=mcp]) a.directoryRow>span{font-size:27px}
+#panel:not(.console) .bar>*{flex:1 1 auto}
+}
+/* Trade on a laptop screen: picker and strip share a row, so the Review button stays above the fold */
+@media(min-width:941px){
+#workspace[data-view=trade]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:18px;padding-top:18px}
+#workspace[data-view=trade]>*{grid-column:1/-1;min-width:0}
+#workspace[data-view=trade] .pageHead{margin-bottom:14px;padding-bottom:14px}
+#workspace[data-view=trade] .pageHead h2{font-size:52px}
+#workspace[data-view=trade] .pickRow{grid-column:1;margin:0;padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#workspace[data-view=trade] .pickRow select{width:210px}
+#workspace[data-view=trade] .symbols{grid-column:2;margin-bottom:12px;padding-bottom:6px}
+#workspace[data-view=trade] .deskGrid{margin-top:0}
+#workspace:not([data-view=mcp]) .tradeGrid #ticket{padding:20px 28px}
+#workspace:not([data-view=mcp]) .tradeGrid .switch{margin-bottom:12px}
+#workspace:not([data-view=mcp]) .tradeGrid .quantity{margin:5px 0 10px}
+#workspace:not([data-view=mcp]) .tradeGrid .quantity input{padding:9px 0}
+#workspace:not([data-view=mcp]) .tradeGrid #estimate:not([aria-busy]) .line{padding:6px 0}
+#workspace:not([data-view=mcp]) .tradeGrid #estimate:not([aria-busy]){margin-bottom:8px}
+}
+#workspace:not([data-view=mcp]) a.directoryRow div small{justify-self:start;color:var(--soft)}
+#workspace:not([data-view=mcp]) .atPrice b{font:600 17px/1 Jet,monospace}
+@media(max-width:940px){#workspace:not([data-view=mcp]) .buildGrid :is(input,select,button:not(#launch)){scroll-margin-bottom:76px}}
+#workspace:not([data-view=mcp]) .buildGrid>:first-child>div:first-child:not(:has(*))+h3{margin-top:4px}

@@ -1,0 +1,320 @@
+/* The home page by day: a measured drawing of the Watchtower, the way down to the lake, and the blocks after Explore. */
+:is(#home,.descent){--paper:#f6ecd4;--inkLine:#5b4524;--up:#2b6440;--down:#9b3626;container-type:inline-size}
+#home{--band:104px;--plate:146px;--view:calc(100svh - var(--head));display:block;min-height:0;height:clamp(640px,var(--view),1000px);padding:0;background:var(--paper);color:#1d2c21;transition:background-color 1.2s,color 1.2s}
+#home i,#home b,#home strong,#equities b,#equities strong{font:inherit;color:inherit}
+/* Picture and overlays share one box with the engraving's own proportions, so every mark stays on its stone. */
+.stage{position:absolute;z-index:-1;right:0;top:calc((100% - var(--band) - var(--sh))*.12);width:var(--sw);height:var(--sh);--sw:max(100cqw,calc((clamp(640px,var(--view),1000px) - var(--band))*1.7768));--sh:calc(var(--sw)/1.7768)}
+.stage>*{position:absolute;inset:0}
+#home .art,.mirror .art{background:url(tower.webp) 0 0/100% 100% no-repeat;filter:none;animation:none;opacity:1;z-index:auto;mix-blend-mode:normal}
+.art:after{display:none}
+#home .art{filter:saturate(.86) contrast(1.05)}
+.veil{background:linear-gradient(#101b36,#22365a 38%,#6c5c66 62%,#8a6a5e 70%,#26394b 78%,#0d1722);mix-blend-mode:multiply;opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 0s 1.4s}
+.evening .veil{visibility:visible;transition:opacity 1.4s,visibility 0s}
+.lamps{width:100%;height:100%;overflow:visible}
+.lit{opacity:0;transition:opacity .9s .5s}
+#home.evening{background:#101b36;color:#fff3d8;--paper:#0d1826;--inkLine:#e4c990;--up:#98d7bb;--down:#eda58c}
+/* Lit windows are the daylight engraving itself, seen through the night in lamp colour. */
+.panes{opacity:0;visibility:hidden;transition:opacity .9s .5s,visibility 0s 1.4s;clip-path:url(#panes);background:linear-gradient(#ffc668,#ffb24a),url(tower.webp) 0 0/100% 100% no-repeat;background-blend-mode:multiply}
+.panes.gate{clip-path:url(#gate);-webkit-mask-image:linear-gradient(#0008 48%,#000b 56%,transparent 66%);mask-image:linear-gradient(#0008 48%,#000b 56%,transparent 66%)}
+.evening .panes,.evening .veil,.evening .lit{opacity:1}
+.stage .stars{z-index:auto;inset:0 0 55%}
+.lightDust{display:none}
+
+#home main{position:relative;margin:0 0 0 6.5%;padding-top:clamp(26px,5.4svh,58px);width:min(66%,1180px);animation:none}
+#home main>*{animation:none}
+#home h1{margin:0;font:400 clamp(100px,min(11.2cqw,20svh),236px)/.86 var(--display);letter-spacing:-.035em;white-space:nowrap;text-indent:-.03em}
+#home h1 em{display:block;margin-top:.3em;font-size:.44em;line-height:1;letter-spacing:-.02em;color:#3d5434;text-indent:0;animation:none}
+.evening h1 em{color:#ffd88c!important}
+#home main p{max-width:27em;margin-top:clamp(16px,2.6svh,28px);font-size:clamp(17px,1.35cqw,22px);line-height:1.5}
+#home main .actions{margin-top:clamp(18px,3.2svh,36px);gap:14px;flex-wrap:wrap}
+#home .actions a{min-height:52px;padding:0 24px;gap:11px;font-size:16px;border-radius:0}
+#home .actions .solid{background:#203727;color:#fff6df;border:1px solid var(--brassDeep);outline:1px solid #e4c99066;outline-offset:-5px}
+#home .actions .outline{border:1px solid #20372799;background:#fbf4e199;color:inherit}
+#home .actions .outline:hover{background:#203727;color:#fff6df}
+#home .actions a:last-child{padding:0 8px;text-decoration:underline;text-decoration-color:var(--brassDeep);text-underline-offset:6px}
+.evening .actions .solid{background:var(--brass)!important;color:#14211c!important}
+.evening .actions .outline{background:#0d182699!important;border-color:#e4c990!important}
+#home :focus-visible{outline:2px solid var(--inkLine)!important;outline-offset:3px}
+
+/* The dimension line: three storeys, measured at their real heights, carry the three steps. */
+.process{position:absolute;z-index:1;display:block;inset:auto;right:0;width:calc(var(--sw)*.196);--sw:max(100cqw,calc((clamp(640px,var(--view),1000px) - var(--band))*1.7768));--sh:calc(var(--sw)/1.7768);top:calc((clamp(640px,var(--view),1000px) - var(--band) - var(--sh))*.12 + var(--sh)*.076);height:calc(var(--sh)*.44);color:inherit;background:none;border:0;box-shadow:none;animation:none}
+.process button{color:inherit}
+.process button:hover{color:var(--inkLine)}
+#home .pathEnd{position:absolute;left:14px;right:22px;top:0;height:21.5%;flex-direction:row;justify-content:space-between;align-items:center;padding:0;border:0;gap:8px}
+#home .pathEnd :is(a,button){min-height:44px;font-size:14px}
+.pathEnd a{gap:9px}
+.pathEnd a span{font:400 30px/1 var(--display)}
+.pathEnd .ico{width:26px;height:26px;color:var(--inkLine)}
+#home #sequence{width:44px;height:44px;border:1px solid color-mix(in srgb,var(--inkLine) 60%,transparent)}
+.pathway{position:absolute;inset:21.5% 0 0;display:grid;grid-template-columns:1fr;grid-template-rows:31.9fr 25.3fr 22fr}
+.pathway:before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--inkLine);transform-origin:50% 0;animation:measure 1.1s cubic-bezier(.4,0,.2,1) both}
+#home .pathway button{justify-content:center;align-items:flex-start;gap:3px;min-height:44px;padding:0 4px 0 22px;text-align:left;background:none;white-space:nowrap;animation:arrive .6s both}
+#home .pathway button:nth-child(1){justify-content:flex-start;padding-top:8px;animation-delay:.35s}#home .pathway button:nth-child(2){animation-delay:.65s}#home .pathway button:nth-child(3){animation-delay:.95s}
+#home .pathway button:after{content:'';position:absolute;top:0;left:-7px;width:15px;height:1px;background:var(--inkLine);right:auto}
+#home .pathway button:before{content:'';position:absolute;left:-2px;top:0;bottom:0;width:5px;height:auto;background:var(--brassDeep);transform-origin:50% 0;transform:scaleY(0);animation:none}
+#home .pathway button[aria-pressed=true]:before{animation:send 3.4s linear both}
+@keyframes send{from{transform:scaleY(0)}to{transform:none}}
+#home.still .pathway button[aria-pressed=true]:before{transform:none}
+@keyframes measure{from{transform:scaleY(0)}}
+@keyframes arrive{from{opacity:0;transform:translateX(-10px)}}
+.pathway small{display:flex;align-items:baseline;gap:9px;font:italic 24px/1 var(--display);letter-spacing:0;text-transform:none;color:inherit}
+.pathway small b{font:400 20px/1 var(--display)!important;color:var(--inkLine)!important}
+.pathway button span{font-size:clamp(15px,1.08cqw,18px);line-height:1.3}
+.pathway button[aria-pressed=true]{font-weight:600}
+#home .pathway button:nth-child(3){justify-content:flex-start;padding-top:8px}
+.pathway{isolation:isolate}
+.pathway:after{content:'';position:absolute;z-index:-1;left:-14px;width:230px;bottom:-6%;height:48%;background:radial-gradient(closest-side,var(--paper) 40%,color-mix(in srgb,var(--paper) 78%,transparent) 66%,transparent)}
+.evening .pathway:after{display:none}
+#sequence{flex:none}
+#home #mini{position:absolute;left:22px;top:calc(21.5% + 60px);width:62%;height:44px;padding:0;border:0;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;font:12px Jet,monospace;letter-spacing:0;animation:arrive .6s .5s both}
+#home #mini span:after{content:none}#home #mini span{white-space:nowrap}
+#home #mini{font:13px Inter,sans-serif}#home #mini>span{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--inkLine)}
+#miniBars{width:96px;flex:none;height:30px}
+#miniBars [fill="#98d7bb"]{fill:var(--up)}#miniBars [fill="#e69b80"]{fill:var(--down)}
+/* The living motif: the signal is a light that goes down the tower, from bell to gallery to gate. */
+.spark{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;--sw:max(100cqw,calc((clamp(640px,var(--view),1000px) - var(--band))*1.7768));--sh:calc(var(--sw)/1.7768);--ox:calc(100cqw - var(--sw));--oy:calc((clamp(640px,var(--view),1000px) - var(--band) - var(--sh))*.12);transform:translate(calc(var(--ox) + var(--sw)*var(--px)),calc(var(--oy) + var(--sh)*var(--py)));--px:.7488;--py:.288;transition:transform .95s cubic-bezier(.55,0,.3,1)}
+#home[data-phase="1"] .spark{--px:.7494;--py:.356}
+#home[data-phase="2"] .spark{--px:.7584;--py:.565}
+.spark:before{content:'';position:absolute;width:74px;height:74px;margin:-37px;background:radial-gradient(#ffc65ab8,#ffb03c4d 34%,#ffa62b00 70%)}
+.evening .spark:before{width:150px;height:150px;margin:-75px;background:radial-gradient(#ffc65ae0,#ffb03c70 26%,#ffa62b00 68%)}
+.spark:after{content:'';position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff6d6;box-shadow:0 0 0 1px #b2752a}
+
+/* The border of the plate: one division per stock. */
+.datum{position:absolute;inset:auto 0 0;height:var(--plate);background:var(--paper);transition:background-color 1.2s;border-bottom:1px solid var(--inkLine)}
+#zebra{display:flex;height:13px;border-block:1px solid var(--inkLine);background:var(--paper);transform-origin:0 50%;animation:unroll 1.5s .5s cubic-bezier(.3,0,.1,1) both}
+@keyframes unroll{from{transform:scaleX(0)}}
+#zebra i{flex:1;border-right:1px solid var(--inkLine)}
+#zebra i:last-child{border:0}
+#zebra .up{background:var(--up)}#zebra .up:nth-child(even){background:color-mix(in srgb,var(--up) 76%,var(--paper))}
+#zebra .down{background:repeating-linear-gradient(115deg,var(--down) 0 2px,transparent 2px 5px)}
+#datum{padding:15px 2.2% 0}
+#datum dl{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin:0}
+#datum dl>div{white-space:nowrap}
+#datum dt{font:italic 19px/1.2 var(--display);margin-top:5px}
+#datum dt span{font:12.5px Inter,sans-serif;margin-left:7px}
+#datum dd{margin:0;font:400 30px/1 var(--display);letter-spacing:-.01em}
+#datum .money dd{font-size:46px}
+#datum dd b{display:inline-block;width:.47em;text-align:center}
+#datum .rose{text-align:right}
+#datum dd>i{font:.5em Jet,monospace;margin:0 .4em 0 0;vertical-align:.16em}#datum .rose dd>i{margin:0 0 0 .4em}
+#datum button{font:inherit;letter-spacing:inherit;min-height:40px;min-width:44px;margin:-10px 0;gap:.28em;background:linear-gradient(var(--inkLine),var(--inkLine)) 0 calc(100% - 4px)/100% 1px no-repeat}
+#home #datum .up{color:var(--up)}#home #datum .down{color:var(--down)}
+#datum p{max-width:none;margin-top:11px;text-align:center;font-size:12.5px;line-height:1.4}
+#datum>p:only-child{padding-top:16px;font:italic 21px/1.3 var(--display)}
+
+/* ---------- The descent: below the waterline the same tower is already in the night ---------- */
+.descent{position:relative;overflow:hidden;height:clamp(300px,31vw,560px);background:#060d10;color:#fbf3df}
+.mirror{position:absolute;inset:0;--view:0px;--band:0px}
+.mirror .stage{--sw:max(100cqw,1120px);z-index:0;top:auto;bottom:100%;margin-bottom:calc(var(--sh)*-.255);transform:scaleY(-.72);transform-origin:50% calc(100% - var(--sh)*.255)}
+.mirror .art{-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+.mirror:after{content:'';position:absolute;inset:0;background:linear-gradient(#3b7c86,#23596a 34%,#12303f 66%,#060d10 97%);mix-blend-mode:multiply}
+.mirror{isolation:isolate;background:#f6ecd4}
+.dusk .mirror:after{background:linear-gradient(#2c4377,#213a69 34%,#10223c 66%,#060d10 97%)}
+.dusk .mirror .panes{visibility:visible;opacity:.8}
+.embers i{position:absolute;left:74.880%;top:27.2%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#ffd98aeb,#ffb84a75 9%,#ff9f3324 34%,transparent 68%)}
+.mirror .embers{z-index:1}
+.ripples{position:absolute;top:0;bottom:0;right:0;width:62%;-webkit-mask-image:radial-gradient(ellipse 50% 78% at 60% 26%,#000 20%,transparent);mask-image:radial-gradient(ellipse 50% 78% at 60% 26%,#000 20%,transparent);background:repeating-linear-gradient(#060d1000 0 5px,#060d1052 5px 6px,#060d1000 6px 13px,#060d1038 13px 15px)}
+.descent a{position:absolute;left:6.5%;top:clamp(44px,5vw,92px);min-height:48px;gap:16px;font:400 clamp(38px,4.6vw,80px)/1 var(--display);letter-spacing:-.02em}
+.descent a:hover{color:var(--brass)}
+.descent a .ico{width:.72em;height:.72em;color:var(--brass);transition:transform .4s}
+.descent a:hover .ico{transform:translateY(6px)}
+.descent p{position:absolute;left:6.5%;top:calc(clamp(44px,5vw,92px) + clamp(54px,5.8vw,100px));font-size:17px;max-width:30em}
+.descent :focus-visible{outline:2px solid #ffe9b8!important}
+
+/* ---------- Glasshouse: try a trade ---------- */
+:is(#equities,#activity,#connect) h2{margin:0;font:400 clamp(48px,5vw,84px)/.95 var(--display);letter-spacing:-.025em;animation:none}
+#equities{position:relative;grid-template-columns:minmax(0,1.72fr) minmax(330px,1fr);gap:clamp(28px,4vw,72px);padding:58px 6.5%;align-items:stretch;--up:#a5dfc4;--down:#f0ab93}
+#equities .up{color:var(--up)}#equities .down{color:var(--down)}
+#equities :is(.up,.down)>i,.specimen :is(.up,.down)>i{font:.66em Jet,monospace;margin-right:.4em;vertical-align:.12em}
+.conservatory{display:flex;flex-direction:column;min-width:0}
+.glass{position:relative;flex:1;min-height:380px;overflow:hidden;border:2px solid #7f9a83;border-bottom-width:7px;border-radius:50% 50% 0 0/42% 42% 0 0;background:#14231d}
+.glass .grove{position:absolute;inset:0;background:linear-gradient(#0d1b1600 36%,#0d1b1626 44%,#0d1b1673 62%,#0d1b16cc 92%),url(places.webp) 50% 16%/302% auto no-repeat}
+#vine{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#vine path{vector-effect:non-scaling-stroke}
+#vine .iron{stroke:#a9c0a8;stroke-width:1.2;opacity:.42}
+#vine .shade{fill:#f3dfb2;opacity:.13}
+#vine .case{stroke:#0b1713;stroke-width:8;stroke-linejoin:round;opacity:.72}
+#vine .line{stroke:#ffe7ae;stroke-width:2.4;stroke-linejoin:round}
+#vineLabels{position:absolute;inset:0;font:13px Jet,monospace;color:#fff6df}
+#vineLabels>*{position:absolute}
+#vineLabels>i{width:11px;height:11px;margin:-5.5px;background:#ffe7ae;transform:rotate(45deg)}
+#vineLabels :is(.high,.low){transform:translate(-50%,-26px);padding:1px 5px;background:#0d1b16c9}
+#vineLabels .low{transform:translate(-50%,9px)}
+#vineLabels .high.first{transform:translate(-4px,-26px)}#vineLabels .low.first{transform:translate(-4px,9px)}
+#vineLabels .date{left:16px;bottom:9px;color:#dfe3d2}#vineLabels .till{left:auto;right:16px}
+#equities #stocks{display:grid;grid-template-columns:repeat(5,1fr);margin:0;border-bottom:1px solid #7f9a83}
+#equities #stocks button{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;width:auto;min-height:64px;padding:10px 4px;border:0;border-right:1px solid #ffffff26;font:13px Jet,monospace;color:#f7f1df}
+#equities #stocks button:last-child{border-right:0}
+#equities #stocks button:hover{background:#ffffff10;color:#fff}
+#equities #stocks button[aria-pressed=true]{background:#e4c9902b;box-shadow:inset 0 3px var(--brass)}
+#equities #stocks b{font:600 14px Jet,monospace}
+#equities #stocks img{width:24px;height:24px}
+#equities #stocks button>span{width:100%;text-align:center;font:13px Jet,monospace}
+.specimen{color:#202f23;--up:#2b6440;--down:#9b3626;padding:2px 4px;min-width:0}
+.specimen em{color:#46593b!important}
+#equities .specimen p{color:inherit;max-width:none}
+.specimen h2{font-size:clamp(44px,4vw,66px)!important}
+.specimen .pick{margin:14px 0 12px;color:#4c5a4c}
+.specimen .pick select{flex:1;min-width:0;width:100%;height:46px;padding:0 34px 0 14px;border:1px solid var(--brassDeep);border-radius:0;color:#202f23;font:15px Inter,sans-serif;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23745621'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") right 13px center no-repeat}
+.specimen option,.specimen optgroup{background:#fffdf6;color:#202f23}
+#equities .specimen .name{display:flex;justify-content:flex-start;align-items:center;gap:11px;margin:0;font:600 17px Inter,sans-serif;letter-spacing:0}
+.specimen img{border-radius:50%}
+#equities .specimen .price{margin:2px 0 8px;font:400 clamp(44px,4.1vw,68px)/1.05 var(--display);letter-spacing:-.02em}
+.specimen dl{margin:0;border-top:3px double #745621}
+.specimen dl div{display:flex;justify-content:space-between;align-items:center;min-height:35px;border-bottom:1px dotted #74562199}
+.specimen dt{font:italic 19px var(--display);color:#4c5a4c}
+.specimen dd{margin:0;font:14px Jet,monospace;letter-spacing:-.02em}
+#equities .specimen .buys{margin:12px 0;font-size:16px;line-height:1.5}
+#equities .specimen strong{font-weight:650}
+#equities .specimen .solid{width:100%;min-height:54px;border-radius:0;border:1px solid var(--brassDeep);outline:1px solid #e4c99066;outline-offset:-5px;color:#fff6df;font-size:16px}
+#equities .specimen .solid:hover{color:#fff}
+#equities .specimen small{display:block;margin-top:10px;text-align:center;font:13px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#4c5a4c}
+#equities .specimen .credit{margin:8px 0 0;font:12px/1.5 Inter,sans-serif;opacity:1;color:#4c5a4c}
+#equities .specimen .credit a{color:inherit;opacity:1;margin:0}
+.specimen :focus-visible{outline:2px solid #745621!important;outline-offset:2px}
+#equities .conservatory :focus-visible{outline:2px solid #ffe9b8!important;outline-offset:-3px}
+
+/* ---------- Almanac ---------- */
+#activity{padding:58px 6.5%;background:#dfe1d0 var(--grain);--line:#25362638;color:#202f23}
+.almanac{display:grid;grid-template-columns:minmax(250px,.8fr) 2.2fr;background:#fbf7ea;border:1px solid #b28a46;outline:1px solid #b28a4699;outline-offset:5px}
+.flyleaf{padding:38px 34px 30px;border-right:3px double #745621}
+#activity .flyleaf p{margin:18px 0 22px;font-size:15.5px;line-height:1.55;color:#4c5a4c}
+#feed{min-height:416px;padding:10px 34px 10px 0;background:linear-gradient(90deg,transparent 118px,#b2564b66 118px 119px,transparent 119px)}
+#activity :focus-visible{outline:2px solid #745621!important;outline-offset:-3px}
+
+/* ---------- Console ---------- */
+#connect{display:block;min-height:0;padding:60px 6.5% 52px;background:#0a150f}
+#connect .landscape{background-position:50% 34%;animation:none}
+#connect .landscape:after{background:linear-gradient(90deg,#050f0cf2 26%,#050f0ca8 50%,transparent 68%),linear-gradient(0deg,#0b1714,transparent 22%)}
+.signal{position:relative;width:min(56%,860px)}
+#connect p{margin:18px 0 24px;font-size:17px;max-width:33em}
+#connect .commands{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding:0;margin:0;background:none;border:0;animation:none}
+#connect .commands button{display:grid;grid-template-columns:20px 1fr auto;gap:2px 4px;min-height:74px;padding:13px 0;text-align:left;border:0;border-top:1px solid #e4c99066;font:14px Inter,sans-serif}
+#connect .commands button:before{content:'❯';font:16px Jet,monospace;color:var(--brass)}
+#connect .commands button:after{content:'Run ↵';grid-area:1/3;margin:0;font:13px Jet,monospace;color:var(--brass);border:1px solid #e4c99077;padding:4px 8px}
+#connect .commands code{font:600 17px Jet,monospace;color:#fff6df}
+#connect .commands span{grid-column:2/4;color:#d5dccd}
+#connect .commands button:hover:after{background:var(--brass);color:#14211c}
+#connect .outline{margin-top:22px;min-height:50px;border-radius:0;border:1px solid var(--brass);gap:12px}
+#connect .outline .ico{width:24px;height:24px;color:var(--brass)}
+#connect .outline:hover .ico{color:inherit}
+#connect :focus-visible{outline:2px solid #ffe9b8!important;outline-offset:3px}
+
+/* ---------- Closing plate, shared by every route ---------- */
+.sitefoot{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 5%;padding:0 6.5% 24px;background:#0a1511}
+.sitefoot:before{content:'';position:absolute;inset:0;z-index:-1;opacity:.34;background:linear-gradient(#0a1511,#0a151100 40%,#0a151180),url(lake.webp) 50% 78%/cover}
+.tide{grid-column:1/-1;margin:0 -8%;height:12px;color:#e4c990;border-top:1px solid;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 60px) 0 0/100% 10px no-repeat,repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 12px) 0 0/100% 5px no-repeat}
+.sitefoot .colophon{grid-column:1/-1;flex-direction:row;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px 30px;border-bottom:1px solid #e4c99055;padding-bottom:20px}
+.sitefoot .signature{font:400 clamp(84px,11.6vw,214px)/.8 var(--display);letter-spacing:-.045em;color:#f3e4bf;min-height:0;padding:8px 0 .04em;margin-left:-.03em}
+.sitefoot .signature:hover{color:#fff}
+.sitefoot .colophon p{font:italic 24px/1.2 var(--display);color:#e4d9bd;margin:0}
+.sitefoot h3{margin:0 0 4px;font:italic 24px/1 var(--display);color:var(--brass)}
+.sitefoot>div:not(.colophon,.copyright,.tide){display:grid;grid-template-columns:1fr 1fr;align-content:start;justify-items:start;gap:0 18px}
+.sitefoot>div>h3{grid-column:1/-1}
+.sitefoot a:not(.signature),.sitefoot button{min-height:40px;gap:10px;font-size:14.5px;color:#e3e4d6;text-align:left}
+.sitefoot .ico{width:20px;height:20px;color:var(--brass)}
+#lite:before{content:"";flex:none;width:16px;height:16px;margin:0 2px;border:1px solid var(--brass);border-radius:50%;background:linear-gradient(90deg,var(--brass) 50%,transparent 50%)}
+.sitefoot .copyright{align-items:center;padding-top:8px;font-size:13px;color:#d2d5c6;gap:4px 24px}
+.sitefoot :focus-visible{outline:2px solid #ffe9b8!important;outline-offset:2px}
+
+/* ---------- Narrower ---------- */
+@media(max-width:1180px){
+#datum dt{font-size:18px}#datum dd{font-size:27px}#datum .money dd{font-size:42px}
+#home .pathEnd{right:10px;gap:4px}.pathEnd .ico{display:none}
+}
+@media(max-width:850px){
+/* Text first, then the tower; the storeys are read on its left. */
+#home{--band:auto;height:auto;display:flex;flex-direction:column}
+#home main{width:auto;margin:0;padding:18px 6% 0;order:0;z-index:1}
+#home h1{font-size:clamp(56px,17.4cqw,132px)}
+#home h1 em{white-space:normal;font-size:.56em;max-width:9.6em}
+#home main p{font-size:16px;margin-top:10px}
+#home main .actions{gap:8px 10px;margin-top:14px}
+#home .actions a{padding:0 15px;font-size:15px;min-height:48px;gap:8px}
+#home .actions a:last-child{min-height:40px;padding:0 4px}
+.stage,.process,.spark{--sw:min(220px + 160cqw,1350px);--sh:calc(var(--sw)/1.7768)}
+#home .stage{right:auto;left:calc(var(--px0) - var(--sw)*.7584);--px0:75cqw;top:auto;bottom:calc(var(--bandm) - var(--sh)*.3)}
+#home{--bandm:272px;padding-bottom:calc(min(220px + 160vw,1350px)/1.7768*.6 + var(--bandm))}
+#home .stage .art{-webkit-mask-image:linear-gradient(transparent 5%,#000 22%);mask-image:linear-gradient(transparent 5%,#000 22%)}
+.process{right:auto;left:5.5%;width:50%;top:auto;bottom:calc(var(--bandm) + var(--sh)*.03);height:calc(var(--sh)*.53)}
+#home .pathEnd{left:0;right:0;height:18%;gap:12px;justify-content:flex-start}.pathEnd a{gap:7px}.pathEnd a span{font-size:27px}.pathEnd .ico{width:22px;height:22px}
+.pathway{inset:18% 0 0;border:0}
+.pathway:before{left:0}
+#home .pathway button{padding-left:14px;white-space:normal}
+#home #mini{left:14px;top:calc(18% + 49px);width:auto;height:40px}#miniBars{width:74px;height:26px}
+.spark{top:auto;bottom:0;--ox:calc(75cqw - var(--sw)*.7584);transform:translate(calc(var(--ox) + var(--sw)*var(--px)),calc(0px - var(--bandm) + var(--sh)*(var(--py) - .7)))}
+.datum{height:var(--bandm)}
+#datum{padding:10px 5.5% 0}
+#datum dl{display:grid;grid-template-columns:1fr 1fr;gap:0}
+#datum .money{grid-column:1/-1;order:0}#datum .money dd{font-size:42px}#datum .money dt{margin-top:2px}
+#datum .fell,#datum .rose{order:1;display:flex;align-items:baseline;gap:8px;padding:3px 0 5px}#datum .rose{justify-content:flex-end}
+#datum .mean,#datum .lead{grid-column:1/-1;order:2;display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;min-height:40px;border-top:1px dotted var(--inkLine)}
+#datum dt{font-size:20px;margin:0}#datum dd{font-size:25px}
+#datum p{text-align:left;font-size:12px;margin-top:4px}
+.descent{height:330px}
+.mirror .stage{--sw:1120px;right:auto;left:calc(76cqw - var(--sw)*.7488)}
+.descent a{left:6%;top:36px;font-size:44px}.descent p{left:6%;right:auto;max-width:230px;top:92px;font-size:16px}
+#equities{display:block;padding:52px 5%}
+.glass{min-height:320px}
+#equities #stocks button{min-height:74px}
+.specimen{margin-top:26px}
+#activity{padding:52px 5%}
+.almanac{display:block}
+.flyleaf{padding:26px 18px 20px;border-right:0;border-bottom:3px double #745621}
+#feed{min-height:0;padding:4px 14px 4px 0;background:linear-gradient(90deg,transparent 78px,#b2564b66 78px 79px,transparent 79px)}
+#vineLabels .low{transform:translate(0,6px)}#vineLabels .low.late{transform:translate(-100%,6px)}
+#connect{padding:52px 6% 210px}
+#connect .landscape{background-position:74% 100%;background-size:auto 640px;background-color:#0a150f;background-repeat:no-repeat}
+#connect .landscape:after{background:linear-gradient(#0a150f calc(100% - 640px),#0a150fe0 calc(100% - 430px),#0a150f30 calc(100% - 150px),#0b1714)}
+.signal{width:auto}
+#connect .commands{display:block;margin:0}
+#connect .commands button{min-height:70px}
+.sitefoot{grid-template-columns:1fr 1fr;gap:30px 5%;padding:0 5% 20px}
+.sitefoot>div:not(.colophon,.copyright,.tide){grid-template-columns:1fr}
+.sitefoot .signature{font-size:23.5vw}
+.sitefoot .colophon p{font-size:20px}
+}
+
+@media(max-width:380px){.pathEnd .ico{display:none}}
+@media(min-width:851px) and (max-width:1180px){#home #mini{left:104px;top:calc(21.5% - 5px);width:auto;height:44px;flex-direction:column;align-items:flex-start;gap:0;font-size:12px}#miniBars{width:78px;height:20px}}
+@media(min-width:381px) and (max-width:850px){#home .pathEnd .ico{display:block}}
+/* Pausing during the intro must not freeze the drawing half way. */
+#home.still .pathway:before,#home.still :is(.pathway button,#mini,#zebra){animation:none!important}
+#equities i{color:inherit}
+@media(min-width:851px){#feed{display:grid;grid-auto-rows:1fr}}
+.evening .panes{visibility:visible;transition:opacity .9s .5s,visibility 0s}
+
+/* ---------- The panel: console, wallet, order, fund, profile ---------- */
+#panel{padding:78px 48px 48px;background:#fbf7ea;color:#202f23;outline:1px solid #b28a46;outline-offset:-13px;box-shadow:inset 0 0 0 9px #fbf7ea,inset 0 0 0 11px #b28a4680}
+#panel.console{background:#0c1814;color:#efeeda;outline-color:#e4c99099;box-shadow:inset 0 0 0 9px #0c1814,inset 0 0 0 11px #e4c99055}
+#panel h2{margin:10px 0 20px;font:400 clamp(44px,8cqw,58px)/1 var(--display);letter-spacing:-.025em}
+#panel small{font:14px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:#5b5237}
+#panel.console small{color:#e4c990}
+#panel p{margin:16px 0;font:17px/1.5 Inter,sans-serif;max-width:none}
+#panel p.credit{font-size:12px}
+#panel .close{top:22px;right:22px;width:44px;height:44px;font:28px/1 Inter,sans-serif}
+#panel :is(button.solid,.bar button,#sign){min-height:46px;padding:0 20px;border:1px solid #745621;font:15px Inter,sans-serif}
+#panel .bar{flex-wrap:wrap;gap:10px;margin:18px 0}
+#panel .decision{border-left:0;display:grid;gap:5px;margin:0;padding:15px 0;border-top:1px solid #74562155;font:400 22px/1.25 var(--display)}
+#panel .summary{border-color:#74562155}
+#panel .summary strong{font:400 28px/1.1 var(--display)}
+#panel select{border:1px solid #745621;border-radius:0;color:inherit}
+#panel :is(code,pre,input){font-family:Jet,monospace}
+#panel pre{color:#d3e2c6;line-height:1.7}
+#panel form{border-color:#e4c99066;gap:10px;color:#e4c990}#panel form :is(input,button){min-height:48px;color:#fff6df}
+#panel.console .bar button{border-color:#e4c99077;color:#fff6df;padding:0 15px}
+#panel.console .bar button:hover{background:#e4c990;color:#14211c}
+#panel button:not(.solid,.close):hover{color:#745621}#panel.console form button:hover{color:#e4c990}
+#panel :focus-visible{outline:2px solid #745621;outline-offset:2px}#panel.console :focus-visible{outline-color:#ffe9b8}
+@media(max-width:850px){#panel{padding:66px 28px 32px}}
+
+/* The six steps of an order. */
+#feed{list-style:none;margin:0}
+.leafRow{display:grid;grid-template-columns:118px minmax(0,1fr) 210px;align-items:center;min-height:66px;padding:7px 0;border-bottom:1px solid #25362624}
+.leafRow:last-child{border-bottom:0}
+.leafRow .no{padding-left:26px;font:400 34px/1 var(--display);color:#745621}
+.leafRow .deed{padding:0 24px;font:400 clamp(20px,1.75vw,26px)/1.2 var(--display);letter-spacing:-.005em;text-wrap:pretty}
+.leafRow .by{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#3c4a3d}
+.leafRow .ico{width:22px;height:22px;color:#745621}
+@media(max-width:1180px){#feed{padding-right:16px;background:linear-gradient(90deg,transparent 96px,#b2564b66 96px 97px,transparent 97px)}.leafRow{grid-template-columns:96px minmax(0,1fr) 170px}}
+@media(max-width:850px){#feed{background:linear-gradient(90deg,transparent 58px,#b2564b66 58px 59px,transparent 59px)}.leafRow{grid-template-columns:58px minmax(0,1fr);gap:5px 0;padding:13px 0}.leafRow .no{padding-left:18px;grid-row:1/3}.leafRow .deed{padding:0 0 0 14px}.leafRow .by{grid-column:2;padding-left:14px}}
