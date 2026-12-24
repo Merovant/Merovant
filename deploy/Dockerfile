@@ -1,5 +1,5 @@
 # Merovant · build from the project root: docker build -f deploy/Dockerfile -t merovant-app .
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 DB_FILE=/app/data/merovant.db
 WORKDIR /app
 COPY package.json package-lock.json ./
