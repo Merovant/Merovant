@@ -1,0 +1,60 @@
+name: Live proof
+# Asks the running site, Ethereum and CoW Protocol and compares the answers. The report is on the run page.
+# Also builds the container and checks that it starts. In a fork, set the repository variable SITE_URL to your copy.
+on:
+  push: {branches: [main]}
+  schedule: [{cron: "23 6 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  site:
+    if: ${{ !github.event.repository.fork || vars.SITE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: node scripts/prove.mjs "$SITE_URL" proof.md
+        env: {SITE_URL: "${{ vars.SITE_URL || 'https://merovant.sbs' }}"}
+      - name: Show the report on the run page
+        if: always()
+        run: if [ -f proof.md ]; then cat proof.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: {name: proof, path: proof.md, if-no-files-found: ignore}
+  sale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts
+        working-directory: proof
+      - name: One wallet buys from another on a copy of Ethereum
+        run: node proof/sale.mjs sale.md
+      - name: Show the report on the run page
+        if: always()
+        run: if [ -f sale.md ]; then cat sale.md >> "$GITHUB_STEP_SUMMARY"; fi
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build -f deploy/Dockerfile -t merovant .
+      - name: Start it read-only, as in deploy, and ask for its health
+        run: |
+          docker run -d --name app --read-only --tmpfs /tmp --cap-drop ALL -v data:/app/data merovant
+          for i in $(seq 20); do
+            if docker exec app node -e "fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then docker logs app; exit 0; fi
+            sleep 2
+          done
+          docker logs app; exit 1
