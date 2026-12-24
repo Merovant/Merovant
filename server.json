@@ -1,0 +1,31 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "sbs.merovant/merovant",
+  "title": "Merovant",
+  "description": "Tokenized US stocks: live prices, and orders your AI writes and only you sign in your wallet.",
+  "version": "4.0.0",
+  "websiteUrl": "https://merovant.sbs",
+  "icons": [
+    {
+      "src": "https://merovant.sbs/brand/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://merovant.sbs/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional: Bearer and an agent key from https://merovant.sbs/#mcp. Without it only public data.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

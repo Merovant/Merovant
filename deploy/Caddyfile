@@ -1,0 +1,13 @@
+# Caddy is the first server a visitor meets, so it writes the visitor address itself and ignores one sent from outside.
+{$PUBLIC_ORIGIN} {
+	encode zstd gzip
+	header -Server
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy app:8787 {
+		header_up X-Forwarded-For {remote_host}
+		# Only Cloudflare may name a visitor's country. Without it in front, the header is a visitor's own claim.
+		header_up -Cf-Ipcountry
+	}
+}

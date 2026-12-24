@@ -1,0 +1,25 @@
+{
+  "name": "merovant",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Your AI writes orders for tokenized US stocks inside your limits. You sign them in your own wallet.",
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "prestart": "node scripts/first-run.mjs",
+    "start": "node server.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"server/**\" --test-coverage-include=server.mjs \"test/*.test.mjs\"",
+    "quotes": "node markets.mjs --snapshot && node candles.mjs --save-bars",
+    "smoke": "node scripts/smoke.mjs",
+    "prove": "node scripts/prove.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ethers": "^6.18.0",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  }
+}

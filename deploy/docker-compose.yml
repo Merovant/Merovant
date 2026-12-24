@@ -1,0 +1,41 @@
+# From this folder: PUBLIC_ORIGIN=https://your.domain docker compose up -d --build
+# The app publishes no ports. Caddy is the only way in and gets the certificate by itself.
+name: merovant
+services:
+  app:
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN, for example https://your.domain}
+      TOKEN_TRADING: ${TOKEN_TRADING:-0}
+      ETH_RPC: ${ETH_RPC:-}
+      KYBER_KEY: ${KYBER_KEY:-}
+      # The chat with Claude. Without a key it is off. Keep the key in deploy/.env, never in this file.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      CHAT_DAILY_USD: ${CHAT_DAILY_USD:-}
+      CHAT_DAILY_MESSAGES: ${CHAT_DAILY_MESSAGES:-}
+    volumes: [data:/app/data]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 768m
+    pids_limit: 256
+    cpus: 1
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8787/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN}
+    ports: ["80:80","443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","caddy:/data"]
+    depends_on: [app]
+volumes: {data: {}, caddy: {}}
