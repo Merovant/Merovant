@@ -5,6 +5,7 @@
   "description": "Tokenized US stocks: live prices, and orders your AI writes and only you sign in your wallet.",
   "version": "4.0.0",
   "websiteUrl": "https://merovant.sbs",
+  "repository": { "url": "https://github.com/Merovant/Merovant", "source": "github" },
   "icons": [
     {
       "src": "https://merovant.sbs/brand/icon.png",

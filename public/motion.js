@@ -40,9 +40,10 @@ function candleSVG(data,w,h,mini){
  }).join('')
  return {markup,min,max}
 }
-const visibleBars=()=>seriesBySymbol[chosenSymbol].slice(-lengthChoice)
+const visibleBars=()=>(seriesBySymbol[chosenSymbol]||[]).slice(-lengthChoice)
 function readBar(index){
  const rows=visibleBars(),i=Math.max(0,Math.min(index,rows.length-1))
+ if(!rows.length)return
  barIndex=i
  const [t,...prices]=rows[i],x=(i+.5)*plotW/rows.length,y=scaleOf(prices[3]),move=(prices[3]/prices[0]-1)*100
  $('guide').setAttribute('d','M'+x+' 0V'+plotH+'M0 '+y+'H'+plotW)
@@ -55,8 +56,11 @@ function readBar(index){
  $('ohlc').innerHTML='<span class="at">'+fmtTime(t)+' UTC</span>'+prices.map((p,j)=>'<span><small>'+['Open','High','Low','Close'][j]+'</small>'+p.toFixed(2)+'</span>').join('')+'<span class="'+(move<0?'down':'up')+'"><small>Candle</small>'+(move<0?'−':'+')+Math.abs(move).toFixed(2)+'%</span>'
 }
 // The chart is drawn in real pixels, so lines stay crisp at any width. Rising candles are hollow, falling ones solid.
+let noBars=false
 function showBars(keep){
  const rows=visibleBars(),n=rows.length
+ if(!n){noBars=true;for(const id of ['bars','priceLabels','timeLabels','ohlc','barSource'])$(id).innerHTML='';plotState('Candles for '+chosenSymbol+' are not available right now.',true);return}
+ if(noBars){noBars=false;keep=false;plotState('')}
  plotW=$('bars').clientWidth||1000;plotH=$('bars').clientHeight||380
  const lows=Math.min(...rows.map(r=>r[3])),highs=Math.max(...rows.map(r=>r[2])),pad=(highs-lows||1)*.07,min=lows-pad,max=highs+pad
  scaleOf=p=>plotH*(max-p)/(max-min)
@@ -79,7 +83,7 @@ function showBars(keep){
  readBar(keep===true?barIndex:n-1)
 }
 function miniBars(){
- $('miniBars').innerHTML=candleSVG(seriesBySymbol.NVDA.slice(-36),240,62,true).markup
+ $('miniBars').innerHTML=candleSVG((seriesBySymbol.NVDA||[]).slice(-36),240,62,true).markup
 }
 // Any stock on the wall can be charted. Its candles are read when it is first chosen.
 function plotState(text,retry){
@@ -91,7 +95,7 @@ function plotState(text,retry){
 async function readSeries(symbol){
  const r=await fetch('/api/bars/'+symbol)
  const rows=await r.json()
- if(!r.ok||!Array.isArray(rows)||rows.length<78||rows.at(-1)[0]<(seriesBySymbol[symbol]?.at(-1)[0]||0))throw Error()
+ if(!r.ok||!Array.isArray(rows)||rows.length<78||rows.at(-1)[0]<(seriesBySymbol[symbol]?.at(-1)?.[0]||0))throw Error()
  seriesBySymbol[symbol]=rows;fromNetwork.add(symbol);readAt[symbol]=Date.now()
 }
 async function chooseStock(symbol){

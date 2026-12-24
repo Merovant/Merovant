@@ -1,5 +1,6 @@
 // Funds: Build, Control, the fund page and the person's own list in Explore. A fund writes orders, its owner signs them.
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+// Direction overrides are dropped too, so a name cannot turn the words around it backwards.
+const esc=s=>String(s).replace(/[\u202a-\u202e\u2066-\u2069]/g,'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const when=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')
 const pageHead=(kicker,title,side='')=>`<div class="pageHead"><div><small>${kicker}</small><h2>${title}</h2></div>${side}</div>`
 const emptyPlate=(scene,title,text,action='')=>`<div class="emptyPlate"><span class="plateArt s-${scene}" aria-hidden="true"></span><div><strong>${title}</strong><p>${text}</p>${action}</div></div>`
@@ -106,7 +107,7 @@ const line2=(points,label)=>{
  return `<svg class="navline" viewBox="0 0 660 160" preserveAspectRatio="none" role="img" aria-label="${label}"><polyline fill="none" stroke="#396548" stroke-width="2.2" vector-effect="non-scaling-stroke" points="${v.map((y,i)=>[i*660/(v.length-1||1),hi===lo?80:152-144*(y-lo)/(hi-lo)].join(',')).join(' ')}"/></svg>`
 }
 const signed=n=>n===null?'—':percent(+n.toFixed(2)||0)
-const eventRow=e=>`<div class="receipt"><small>${when(e.at)} · ${e.kind==='trade'?(e.side==='buy'?'Bought':'Sold'):e.kind==='order'?'Order to sign':e.kind==='manager'?'Manager':'Decision'}${e.agent?' · '+esc(e.agent):''}</small><div>${e.kind==='trade'?`<strong>${(e.micro/1e6).toFixed(4)} ${e.symbol}on at ${money(e.price)} · ${money(e.cents)}</strong>`:e.kind==='order'?`<strong>${e.side==='buy'?'Buy':'Sell'} ${e.symbol}on · about ${money(e.cents)}</strong>`:''}${esc(e.reason)}</div>${e.hash?`<code title="${e.hash}">#${e.seq} ${e.hash.slice(0,10)}</code>`:''}</div>`
+const eventRow=e=>`<div class="receipt"><small>${when(e.at)} · ${e.kind==='trade'?(e.side==='buy'?'Bought':'Sold'):e.kind==='order'?'Order to sign':e.kind==='manager'?'Manager':'Decision'}${e.agent?' · '+esc(e.agent):''}</small><div>${e.kind==='trade'?`<strong>${(e.micro/1e6).toFixed(4)} ${esc(e.symbol)}on at ${money(e.price)} · ${money(e.cents)}</strong>`:e.kind==='order'?`<strong>${e.side==='buy'?'Buy':'Sell'} ${esc(e.symbol)}on · about ${money(e.cents)}</strong>`:''}${esc(e.reason)}</div>${e.hash?`<code title="${esc(e.hash)}">#${Number(e.seq)} ${esc(e.hash.slice(0,10))}</code>`:''}</div>`
 async function launch(){
  collect()
  if(!editing&&!user.address)return login()
@@ -127,7 +128,7 @@ async function launch(){
  }
 }
 const STATUS={active:'Running',paused:'Paused',closed:'Closed'}
-const fundRow=f=>`<a class="directoryRow" href="#fund/${f.id}"><span>${esc(f.name)}</span><div>${f.assets.map(logo).join('')}</div><div>${f.kinds.map(k=>KINDS[k][0]).join(' · ')}<br><small>${STATUS[f.status]} · ${f.trades} filled</small></div><div class="figure">${f.value===null?'—':money(f.value)}<br>${signed(f.returnPct)}</div><b>↗</b></a>`
+const fundRow=f=>`<a class="directoryRow" href="#fund/${esc(f.id)}"><span>${esc(f.name)}</span><div>${f.assets.map(logo).join('')}</div><div>${f.kinds.map(k=>KINDS[k][0]).join(' · ')}<br><small>${STATUS[f.status]} · ${Number(f.trades)} filled</small></div><div class="figure">${f.value===null?'—':money(f.value)}<br>${signed(f.returnPct)}</div><b>↗</b></a>`
 async function controlView(){
  const mark=++view
  ws.innerHTML=pageHead('Your funds','Control')+'<div id="mineList"><p>Loading…</p></div>'
@@ -159,13 +160,13 @@ async function fundPage(id,quiet){
  if(mark!==view)return
  const points=f.value===null?nav:[...nav,[Date.now(),f.value]]
  window.openFund=f
- ws.innerHTML=`${pageHead(`${STATUS[f.status]} · Revision ${f.revision}`,esc(f.name),'<a href="#control">Your funds ↗</a>')}
+ ws.innerHTML=`${pageHead(`${STATUS[f.status]} · Revision ${Number(f.revision)}`,esc(f.name),'<a href="#control">Your funds ↗</a>')}
  ${f.status==='active'&&wallState().session?.open===false?'<p class="notice">The US exchange is closed. The fund writes new orders when regular trading opens at 9:30 New York time.</p>':''}
  <div id="fundOrders"></div>
- <div class="summary">${metric('Value',f.value===null?'—':money(f.value))+metric('Return',signed(f.returnPct))+metric('Cash',money(f.cash))+metric('Filled orders',f.trades)}</div>
+ <div class="summary">${metric('Value',f.value===null?'—':money(f.value))+metric('Return',signed(f.returnPct))+metric('Cash',money(f.cash))+metric('Filled orders',Number(f.trades))}</div>
  <div class="deskGrid fundGrid"><div class="chart"><small>Value · USD</small>${line2(points,'Fund value')}<div class="axis"><span>${when(points[0][0])}</span><span>${when(points.at(-1)[0])} UTC</span></div>
- <h3>Positions</h3>${f.positions.map(p=>`<div class="record">${logo(p.symbol)} ${p.symbol}on · ${units(p.tokens)}<span>${p.value===null?'—':money(p.value)+' '+signed((p.value/p.cost-1)*100)}</span></div>`).join('')||'<p>All in USDC.</p>'}<p class="credit">Counted from filled orders. Tokens you move out of the wallet yourself are not noticed here.</p></div>
- <div id="ticket"><small>Rules</small><ul>${f.config.rules.map(r=>'<li>'+describe(r)+'</li>').join('')}</ul><small>Limits</small>${Object.entries(LIMITS).map(([k,l])=>`<div class="line"><span>${l}</span><span>${f.config.limits[k]}</span></div>`).join('')}
+ <h3>Positions</h3>${f.positions.map(p=>`<div class="record">${logo(p.symbol)} ${esc(p.symbol)}on · ${units(p.tokens)}<span>${p.value===null?'—':money(p.value)+' '+signed((p.value/p.cost-1)*100)}</span></div>`).join('')||'<p>All in USDC.</p>'}<p class="credit">Counted from filled orders. Tokens you move out of the wallet yourself are not noticed here.</p></div>
+ <div id="ticket"><small>Rules</small><ul>${f.config.rules.map(r=>'<li>'+esc(describe(r))+'</li>').join('')}</ul><small>Limits</small>${Object.entries(LIMITS).map(([k,l])=>`<div class="line"><span>${l}</span><span>${esc(f.config.limits[k])}</span></div>`).join('')}
  ${f.status!=='closed'?`<div class="bar"><button class="solid" onclick="fundStatus('${f.status==='active'?'paused':'active'}')">${f.status==='active'?'Pause':'Resume'}</button><button onclick="editFund()">Edit rules</button><button onclick="confirmClose()">Close</button></div>${f.kinds.includes('agent')?'<p class="credit">An AI agent writes orders here. <a href="#mcp">Create a key and connect it</a></p>':''}`:''}<div id="feedback" role="status"></div></div></div>
  <div class="deskTitle"><h3>Receipts</h3><button class="outline" onclick="verifyFund()">Verify chain</button></div><p id="verdict" role="status">Each receipt includes the hash of the one before it, so a later edit breaks the chain.</p>
  <div class="receipts" id="receiptLog">${log.map(eventRow).join('')}</div>${log.length===50?'<button class="outline" id="older" onclick="olderReceipts()">Older receipts</button>':''}`
@@ -226,13 +227,13 @@ function curve(f,w,h,full){
  const pts=v.map((c,i)=>(i*w/(v.length-1)).toFixed(1)+','+y(c).toFixed(1)).join(' ')
  return `<svg class="curve" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Fund value since the start">${full?`<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5V0" stroke="currentColor" stroke-width="1.1"/></pattern></defs><polygon points="0,${h} ${pts} ${w},${h}" fill="url(#hatch)" opacity=".34"/>`:''}<path class="base" d="M0 ${y(f.budget)}H${w}"/><polyline points="${pts}"/></svg>`
 }
-const leadPage=f=>`<article class="lead framed"><a class="etching" href="#fund/${f.id}" tabindex="-1" aria-hidden="true"><span ${etch(cropOf(f),.72,.8)}></span></a>
- <div class="leadText"><h3><a href="#fund/${f.id}">${esc(f.name)}</a></h3><p class="rulesLine">${rulesOf(f)}</p>
+const leadPage=f=>`<article class="lead framed"><a class="etching" href="#fund/${esc(f.id)}" tabindex="-1" aria-hidden="true"><span ${etch(cropOf(f),.72,.8)}></span></a>
+ <div class="leadText"><h3><a href="#fund/${esc(f.id)}">${esc(f.name)}</a></h3><p class="rulesLine">${rulesOf(f)}</p>
  <div class="worth"><strong>${f.value===null?'—':money(f.value)}</strong>${signed(f.returnPct)}<small>started with ${money(f.budget)}</small></div>
  ${curve(f,600,130,true)}
- <dl class="leaders"><div><dt>Holds or watches</dt><dd>${holds(f)}</dd></div><div><dt>Status</dt><dd>${STATUS[f.status]}</dd></div><div><dt>Filled orders</dt><dd>${f.trades}</dd></div><div><dt>Last one</dt><dd>${f.lastTrade?dayTime(f.lastTrade):'None yet'}</dd></div></dl>
- <a class="outline" href="#fund/${f.id}">Read its receipts <span aria-hidden="true">→</span></a></div></article>`
-const entryRow=f=>`<a class="entry" href="#fund/${f.id}"><span ${etch(cropOf(f),.82).replace('class="','class="cameo ')}></span><span class="who"><strong>${esc(f.name)}</strong><span>${rulesOf(f)}</span></span>${holds(f)}${curve(f,120,40)}<span class="worth"><strong>${f.value===null?'—':money(f.value)}</strong>${signed(f.returnPct)}</span><small>${STATUS[f.status]} · ${f.trades} ${f.trades===1?'order':'orders'} filled · ${f.lastTrade?'last '+dayTime(f.lastTrade):'none yet'}</small></a>`
+ <dl class="leaders"><div><dt>Holds or watches</dt><dd>${holds(f)}</dd></div><div><dt>Status</dt><dd>${STATUS[f.status]}</dd></div><div><dt>Filled orders</dt><dd>${Number(f.trades)}</dd></div><div><dt>Last one</dt><dd>${f.lastTrade?dayTime(f.lastTrade):'None yet'}</dd></div></dl>
+ <a class="outline" href="#fund/${esc(f.id)}">Read its receipts <span aria-hidden="true">→</span></a></div></article>`
+const entryRow=f=>`<a class="entry" href="#fund/${esc(f.id)}"><span ${etch(cropOf(f),.82).replace('class="','class="cameo ')}></span><span class="who"><strong>${esc(f.name)}</strong><span>${rulesOf(f)}</span></span>${holds(f)}${curve(f,120,40)}<span class="worth"><strong>${f.value===null?'—':money(f.value)}</strong>${signed(f.returnPct)}</span><small>${STATUS[f.status]} · ${Number(f.trades)} ${f.trades===1?'order':'orders'} filled · ${f.lastTrade?'last '+dayTime(f.lastTrade):'none yet'}</small></a>`
 // A blank page of the almanac: nothing yet, or no reading at all.
 const blankPage=(scene,title,text,action,form)=>`<div class="lead framed blank"><span class="arch s-${scene}" aria-hidden="true"></span><div class="leadText"><h3>${title}</h3><p class="rulesLine">${text}</p>${form?`<dl class="leaders"><div><dt>Name</dt><dd>yours to choose</dd></div><div><dt>Rule</dt><dd>mix, schedule, price or momentum</dd></div><div><dt>Limits</dt><dd>order size, cash kept, orders a day</dd></div><div><dt>Budget</dt><dd>USDC in your own wallet</dd></div></dl>`:''}${action}</div></div>`
 function putLive(html){const box=$('liveFunds');if(box.dataset.html===html)return;const back=box.contains(document.activeElement)&&document.activeElement.getAttribute('href');box.innerHTML=html;box.dataset.html=html;if(back)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===back&&a.tabIndex>=0)?.focus({preventScroll:true})}

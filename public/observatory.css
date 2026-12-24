@@ -26,6 +26,7 @@ header button .ico{pointer-events:none}
 header .controls{gap:8px}
 header #dusk,header #profile,header #menu{height:42px;min-width:42px;padding:0 9px;border:1px solid var(--line);background:none}
 header #dusk{width:42px}
+header .social{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line)}header .social .ico{width:18px;height:18px}
 header #profile .ico,header #dusk .ico,header #menu .ico{width:22px;height:22px}
 header #wallet{height:42px;padding:0 16px 0 0;gap:12px;background:#203727;color:#fff6df;border:1px solid #b28a46;outline:1px solid #e4c99059;outline-offset:-4px}
 header #wallet .gem{display:grid;place-items:center;width:42px;height:100%;padding:0;border:0;border-right:1px solid #e4c99059;color:#f0d79f}
@@ -48,6 +49,7 @@ header nav .selected:after{display:block;height:3px;transform:none;background:va
 header #wallet{white-space:nowrap;flex:none}
 @media(min-width:941px) and (max-width:1160px){header{padding:0 1.2vw;gap:1.2vw}header nav{gap:clamp(9px,calc(5vw - 38px),18px);margin-left:10px}header nav a,header nav button{font-size:13px;gap:4px;padding:0 0 4px}header nav .ico{width:17px;height:17px}header .controls{gap:6px}}
 @media(min-width:941px) and (max-width:1040px){header #profile{display:none}}
+@media(max-width:600px),(min-width:941px) and (max-width:1240px){header .social{display:none}}
 @media(max-width:940px){
 header{padding:0 14px}
 header #menu{display:grid;place-items:center;padding:0}

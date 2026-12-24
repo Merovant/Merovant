@@ -1,6 +1,6 @@
 // The facade: market figures on the plate's border, and the glasshouse where a trade starts.
 (()=>{
- const num=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+ const num=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
  const pc=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n))+'%'
  const side=n=>n>0?'up':n<0?'down':'flat'
  const move=n=>`<span class="${side(n)}"><i aria-hidden="true">${n>0?'▲':n<0?'▼':'■'}</i>${pc(n)}</span>`
@@ -20,12 +20,12 @@
   const marksHtml=rows.map(q=>`<i class="${side(q.pct)}"></i>`).join('')
   if(zebra.dataset.v!==marksHtml){zebra.dataset.v=marksHtml;zebra.innerHTML=marksHtml}
   const rest=s?s.counted-s.up-s.down:0,first=s&&wall.stocks.find(q=>q.symbol===s.gainers[0])
-  const html=(s?`<dl><div class="fell"><dd><i class="down" aria-hidden="true">▼</i>${still(s.down)}</dd><dt>fell</dt></div>
+  const html=(s?`<dl><div class="fell"><dd><i class="down" aria-hidden="true">▼</i>${still(Number(s.down))}</dd><dt>fell</dt></div>
 ${s.dollars>0?`<div class="money"><dd>${still('≈ $'+num(s.dollars/1e9,1))} billion</dd><dt>traded ${session.open?'today':'in the last session'} <span>price × volume</span></dt></div>`:''}
 <div class="mean"><dd class="${side(s.average)}">${still(pc(s.average))}</dd><dt>average move</dt></div>
 ${first?`<div class="lead"><dd><button data-pick="${esc(first.symbol)}" aria-label="${esc(first.symbol)}, ${pc(first.pct)}, see its candles">${esc(first.symbol)} ${still(pc(first.pct),'up')}</button></dd><dt>leader of the day</dt></div>`:''}
-<div class="rose"><dd>${still(s.up)}<i class="up" aria-hidden="true">▲</i></dd><dt>rose</dt></div></dl>`:'')
-+`<p>${s?`Each mark is one of ${s.counted} US stocks${s.counted<wall.total?` with fresh prices, out of ${wall.total}`:''}: ${s.down} fell, ${s.up} rose${rest>0?`, ${rest} unchanged`:''}. `:''}Yahoo Finance. ${session.text}, ${session.clock} New York. ${failed?'Saved figures':'May be delayed'}.</p>`
+<div class="rose"><dd>${still(Number(s.up))}<i class="up" aria-hidden="true">▲</i></dd><dt>rose</dt></div></dl>`:'')
++`<p>${s?`Each mark is one of ${Number(s.counted)} US stocks${s.counted<wall.total?` with fresh prices, out of ${Number(wall.total)}`:''}: ${Number(s.down)} fell, ${Number(s.up)} rose${rest>0?`, ${rest} unchanged`:''}. `:''}Yahoo Finance. ${session.text}, ${session.clock} New York. ${failed?'Saved figures':'May be delayed'}.</p>`
   if(host.dataset.v!==html){host.dataset.v=html;host.innerHTML=html}
  }
 
@@ -43,11 +43,17 @@ ${first?`<div class="lead"><dd><button data-pick="${esc(first.symbol)}" aria-lab
  const bars=Array.from({length:7},(_,i)=>{const a=Math.PI*(i+1)/8;return `M${W/2-90*Math.cos(a)} ${TOP-46*Math.sin(a)}L${W/2-W*.5*Math.cos(a)} ${TOP-TOP*Math.sin(a)}`}).join('')+Array.from({length:7},(_,i)=>`M${W*(i+1)/8} ${TOP}V${H}`).join('')+`M0 ${TOP}H${W}M${W/2-90} ${TOP}A90 46 0 0 1 ${W/2+90} ${TOP}M${W/2-280} ${TOP}A280 146 0 0 1 ${W/2+280} ${TOP}`
  window.drawTrade=()=>{
   const q=quotes.find(q=>q.symbol===picked)
-  if(!q)return
+  const quick=()=>PICKS.map(s=>{const l=quotes.find(q=>q.symbol===s)?.values.at(-1);return `<button data-s="${s}" aria-pressed="${s===picked}">${logo(s)}<b>${s}</b>${l?move(l.pct):'—'}</button>`}).join('')
+  $('tradePick').value=picked
+  if(!q){
+   $('vine').innerHTML='';$('vineLabels').innerHTML=''
+   $('specimen').innerHTML=`<p class="name">${logo(picked)}${companies[picked]}</p><p>${NO_PRICES}</p><a class="solid" href="#trade/${picked}">${ico('trade')}Buy ${picked}on</a><small>Real order, signed in your wallet</small>`
+   $('stocks').innerHTML=quick()
+   return
+  }
   const v=q.values,last=v.at(-1),p=v.map(x=>x.price),lo=Math.min(...p),hi=Math.max(...p),r=hi-lo||1
   const x=i=>24+(W-48)*i/(p.length-1),y=a=>SILL-26-(SILL-TOP-66)*(a-lo)/r
   const whole=(last.price/p[0]-1)*100,cents=Math.round(last.price*100),token=radar.rows.get(picked)
-  $('tradePick').value=picked
   const line='M'+p.map((a,i)=>x(i).toFixed(1)+' '+y(a).toFixed(1)).join('L')
   $('vine').setAttribute('viewBox',`0 0 ${W} ${H}`);$('vine').setAttribute('preserveAspectRatio','none')
   $('vine').setAttribute('aria-label',`${companies[picked]}, daily closing prices from ${day(v[0].date)} to ${day(last.date)}, from $${num(p[0])} to $${num(last.price)}`)
@@ -58,7 +64,7 @@ ${first?`<div class="lead"><dd><button data-pick="${esc(first.symbol)}" aria-lab
 <dl><div><dt>Day</dt><dd>${move(last.pct)}</dd></div><div><dt>Since ${day(v[0].date)}</dt><dd>${move(whole)}</dd></div><div><dt>Range</dt><dd>$${num(lo)} – $${num(hi)}</dd></div></dl>
 <p class="buys">${picked==='MS'?'Morgan Stanley has no token on Ethereum yet.':token?`100 USDC buys about <strong>${+(100/token.priceUsd).toPrecision(3)} ${picked}on</strong> on Ethereum.`:`You can buy a part of one ${picked}on token.`}</p>
 <a class="solid" href="#trade/${picked}">${ico('trade')}Buy ${picked}on</a><small>Real order, signed in your wallet</small>`
-  $('stocks').innerHTML=PICKS.map(s=>{const l=quotes.find(q=>q.symbol===s).values.at(-1);return `<button data-s="${s}" aria-pressed="${s===picked}">${logo(s)}<b>${s}</b>${move(l.pct)}</button>`}).join('')
+  $('stocks').innerHTML=quick()
  }
  drawFacade();drawTrade()
 })()

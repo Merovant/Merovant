@@ -8,16 +8,19 @@ function toggleMenu(on=!$('nav').classList.contains('open')){
 $('nav').onclick=()=>toggleMenu(false)
 function profile(){
  if(!user.address)return login()
- modal(`<small>Profile</small><h2>My account</h2><p class="address">${user.address}</p>
+ modal(`<small>Profile</small><h2>My account</h2><p class="address">${esc(user.address)}</p>
  <div class="bar"><button class="solid" onclick="panel.close();location.hash='portfolio'">Portfolio</button><button onclick="panel.close();location.hash='control'">My funds</button><button onclick="login()">Manage wallet</button></div><small>Watchlist</small>
- ${user.list.map(s=>`<button class="saved" onclick="panel.close();location.hash='trade/${s}'">${companies[s]} ↗</button>`).join('')||'<p>Nothing saved yet. Press ☆ next to a stock in Explore.</p>'}`)
+ ${user.list.filter(s=>Object.hasOwn(companies,s)).map(s=>`<button class="saved" onclick="panel.close();location.hash='trade/${s}'">${companies[s]} ↗</button>`).join('')||'<p>Nothing saved yet. Press ☆ next to a stock in Explore.</p>'}`)
 }
 function portfolio(){
  ws.innerHTML=`${pageHead('In your wallet, on Ethereum','Portfolio')}<div id="realDesk"></div>`
  realDesk()
 }
+const bigPrice=v=>v?money(Math.round(v.price*100))+' '+percent(v.pct):'—'
 function graph(){
- const q=current(active),vs=q.values.slice(-period),ps=vs.map(v=>v.price),hi=Math.max(...ps),lo=Math.min(...ps)
+ const q=current(active)
+ if(!q){$('graph').innerHTML='<p>'+NO_PRICES+'</p>';return}
+ const vs=q.values.slice(-period),ps=vs.map(v=>v.price),hi=Math.max(...ps),lo=Math.min(...ps)
  const points=ps.map((v,i)=>[i*660/(ps.length-1),230-212*(v-lo)/(hi-lo||1)])
  const coords=points.map(p=>p.join(',')).join(' ')
  $('graph').innerHTML=`<div class="chartHead"><output id="cursor"></output><div>${[[5,'5D'],[10,'10D'],[30,'1M']].map(([n,l])=>`<button aria-pressed="${period===n}" onclick="period=${n};graph()">${l}</button>`).join('')}</div></div>
@@ -43,13 +46,13 @@ function graph(){
 }
 const stockOptions=value=>Object.entries(sectors).map(([sector,list])=>`<optgroup label="${sector}">${Object.keys(list).filter(s=>s!=='MS'||value==='MS').map(s=>`<option value="${s}" ${s===value?'selected':''}>${s} · ${list[s]}</option>`).join('')}</optgroup>`).join('')
 function desk(){
- const q=current(active),v=q.values.at(-1)
+ const q=current(active),v=q?.values.at(-1)
  ws.innerHTML=`${pageHead('39 US stocks on Ethereum · USDC','Trade <em>stocks</em>','<a href="#portfolio">Your portfolio ↗</a>')}
  <div class="pickRow"><label for="deskStock">Stock</label><select id="deskStock">${stockOptions(active)}</select></div>
  <div class="symbols">${LISTED.map(s=>`<a class="${s===active?'chosen':''}" href="#trade/${s}">${logo(s)}${s}</a>`).join('')}</div>
  <div class="deskGrid tradeGrid"><div class="chart"><small>${logo(active)} ${companies[active]} · ${active} / USD</small>
- <div class="bigPrice">${money(Math.round(v.price*100))} ${percent(v.pct)}</div>
- <div id="graph"></div><div class="credit">The share on the exchange · Yahoo Finance · ${stamp(q)} · ${q.cached?'Snapshot':'May be delayed'}</div></div>
+ <div class="bigPrice">${bigPrice(v)}</div>
+ <div id="graph"></div><div class="credit">The share on the exchange · Yahoo Finance${q?` · ${stamp(q)} · ${q.cached?'Snapshot':'May be delayed'}`:''}</div></div>
  <div id="ticket"></div></div>
  <div class="tradeFoot"><button onclick="terminal('token ${active} 100')">›_ Quote in MCP</button><a href="#risk">Risk disclosure ↗</a><a href="#docs">How trading works ↗</a></div>`
  $('deskStock').onchange=e=>{location.hash='trade/'+e.target.value}
@@ -85,8 +88,7 @@ function route(){
 window.syncDesk=()=>{
  if(!$('landing').hidden)drawTokens()
  else if(location.hash.startsWith('#trade')&&$('graph')){
-  const v=current(active).values.at(-1)
-  ws.querySelector('.bigPrice').innerHTML=money(Math.round(v.price*100))+' '+percent(v.pct);graph()
+  ws.querySelector('.bigPrice').innerHTML=bigPrice(current(active)?.values.at(-1));graph()
  }
 }
 window.addEventListener('hashchange',()=>{route();window.toneHeader?.()})

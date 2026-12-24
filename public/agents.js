@@ -2,7 +2,7 @@
 const HOSTED=location.protocol==='https:',MCP_URL=(local?'http://127.0.0.1:48163':location.origin)+'/mcp'
 const SCOPE_TEXT={
  read:['Read','Sees your funds, their receipts and your price watches.'],
- manage:['Manage','Starts funds, changes rules, pauses a fund. It can tighten limits, never loosen them.'],
+ manage:['Manage','Starts funds, changes their rules, pauses a fund. The rules then write orders by themselves, and each one waits for your signature. It can tighten limits, never loosen them.'],
  propose:['Orders','Sees the tokenized stocks in your wallet and writes orders to buy or sell. An order does nothing until you sign it here.']
 }
 const CLIENTS={
@@ -127,13 +127,13 @@ async function agentsView(){
  const open=list.filter(f=>f.status!=='closed'),nameOf=id=>list.find(f=>f.id===id)?.name||'one fund'
  if(!$('keyForm'))drawSteps()
  const pick=$('keyFund'),chosen=pick.value
- pick.innerHTML='<option value="">All my funds</option>'+open.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')
+ pick.innerHTML='<option value="">All my funds</option>'+open.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')
  if(open.some(f=>f.id===chosen))pick.value=chosen
  const long=$('keyDays').querySelector('[value="90"]')
  if(user.address&&!long)$('keyDays').insertAdjacentHTML('beforeend','<option value="90">90 days</option>');else if(!user.address)long?.remove()
  $('makeKey').textContent=user.address?'Create key':'Connect wallet to create a key'
  connectBox();drawPath(data.keys);drawCalls()
- $('keyList').innerHTML=data.keys.map(k=>`<div class="record agentKey"><div><strong>${esc(k.name)}</strong><small>${k.scopes.map(s=>SCOPE_TEXT[s][0]).join(', ')} · ${k.fund?esc(nameOf(k.fund)):'all funds'} · ${k.used?'last used '+dayTime(k.used):'not used yet'} · until ${dayTime(k.until)}</small></div><button class="outline" onclick="revokeKey('${k.id}',this)" aria-label="Revoke ${esc(k.name)}">Revoke</button></div>`).join('')||'<p>No keys yet.</p>'
+ $('keyList').innerHTML=data.keys.map(k=>`<div class="record agentKey"><div><strong>${esc(k.name)}</strong><small>${k.scopes.map(s=>SCOPE_TEXT[s][0]).join(', ')} · ${k.fund?esc(nameOf(k.fund)):'all funds'} · ${k.used?'last used '+dayTime(k.used):'not used yet'} · until ${dayTime(k.until)}</small></div><button class="outline" onclick="revokeKey('${String(k.id).replace(/[^\w-]/g,'')}',this)" aria-label="Revoke ${esc(k.name)}">Revoke</button></div>`).join('')||'<p>No keys yet.</p>'
 }
 function drawSteps(){
  const title=(n,t)=>`<h3 tabindex="-1"><b aria-hidden="true">${n}</b>${t}</h3>`

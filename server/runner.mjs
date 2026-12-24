@@ -75,11 +75,11 @@ export function createRunner({store,quotes,swap,trades=()=>true,now=Date.now,log
    if(!rule.symbols.includes(symbol))refuse('The owner allows this agent to write orders for '+rule.symbols.join(', ')+' only')
    if([symbol,...Object.keys(f.state.positions)].some(k=>!tokens[k]))refuse('A price is missing right now. Try again in a few minutes')
    const cents=side==='buy'?Math.round(amount*100):Math.round(amount*tokens[symbol])
-   const r=order({config:f.config,state:f.state,prices:tokens,now:at,waiting:store.waiting(id),symbol,side,cents,reason})
+   const r=order({config:f.config,state:f.state,prices:tokens,now:at,waiting:store.waiting(id),symbol,side,cents,...(side==='sell'?{units:Math.round(amount*1e6)}:{}),reason})
    reply={wanted:cents,refused:r.refused,...(r.halt?{fundPaused:true}:{})}
    return {...r,events:seen(r.events,bySymbol).map(e=>({...e,agent})),total:equity(f.state,tokens)}
   })
-  if(!events){if(!reply)refuse('The fund is '+store.fund(id).status+'. Only its owner can resume it');return reply}
+  if(!events){if(!reply){const {status}=store.fund(id);refuse('The fund is '+status+(status==='closed'?'. Nothing more can be written for it':'. Only its owner can resume it'))};return reply}
   const e=events.find(e=>e.kind==='order'),out=e?{order:e.order,trimmed:e.cents<reply.wanted-2}:{refused:reply.refused,...(reply.fundPaused?{fundPaused:true}:{})}
   return done?done(out):out
  }

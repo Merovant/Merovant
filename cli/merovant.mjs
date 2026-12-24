@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// npx merovant: connects an AI client to the Merovant MCP server and shows public data. No dependencies.
+// merovant: connects an AI client to the Merovant MCP server and shows public data. No dependencies.
 import {readFileSync,writeFileSync,renameSync,unlinkSync,mkdirSync,statSync,chmodSync,realpathSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {randomBytes} from 'node:crypto'
@@ -12,12 +12,14 @@ const DEFAULT_URL='https://merovant.sbs/mcp',KEY=/^mrv_[a-f0-9]{64}$/
 const CLIENTS={'claude-code':'Claude Code',cursor:'Cursor',vscode:'VS Code',codex:'Codex'}
 const HELP=`merovant ${VERSION}: your AI agent and Merovant (US stock prices, tokenized stocks on Ethereum, orders you sign).
 
-  npx merovant connect <client>   set up ${Object.keys(CLIENTS).join(', ')}
-  npx merovant quote NVDA [100]   what 100 USDC of the tokenized stock buys now
-  npx merovant price NVDA AAPL    latest share prices
-  npx merovant market             is the market open, what moved
-  npx merovant tools              what an agent can do without a key
-  npx merovant chat               talk to Claude with your agent key
+Run it from the repository as: node cli/merovant.mjs <command>
+
+  connect <client>   set up ${Object.keys(CLIENTS).join(', ')}
+  quote NVDA [100]   what 100 USDC of the tokenized stock buys now
+  price NVDA AAPL    latest share prices
+  market             is the market open, what moved
+  tools              what an agent can do without a key
+  chat               talk to Claude with your agent key
 
   --key      connect with an agent key (from MEROVANT_KEY, or typed hidden)
   --no-key   ignore MEROVANT_KEY
@@ -137,16 +139,50 @@ function manual(io,path,why,client,url,keyed){
  io.say('Add this to '+path+' yourself'+(keyed&&client!=='vscode'?', with your key in place of YOUR_KEY':'')+':\n\n'+snippet(client,url,keyed)+'\n')
  return 1
 }
+// The text without the [mcp_servers.merovant] tables and their subtables, or null when their end cannot be told for sure.
+function withoutMerovant(text){
+ if(text.includes('"""')||text.includes("'''"))return null
+ const own=/^\s*\[\s*(["']?)mcp_servers\1\s*\.\s*(["']?)merovant\2\s*(\.[^\[\]]*)?\]\s*(#.*)?$/
+ const header=/^\s*(\[[^\[\]]+\]|\[\[[^\[\]]+\]\])\s*(#.*)?$/
+ // A whole setting on one line: strings are blanked first, then every bracket must close on the same line.
+ const whole=line=>{
+  const bare=line.replace(/"(\\.|[^"\\])*"|'[^']*'/g,'0').replace(/#.*/,'').trim()
+  const count=c=>bare.split(c).length
+  return !bare||/^[\w.\- ]+=\s*\S/.test(bare)&&!/["']/.test(bare)&&count('[')===count(']')&&count('{')===count('}')
+ }
+ const out=[],kept=[]
+ let inside=false,found=false
+ for(const line of text.split(/(?<=\n)/)){
+  const bare=line.replace(/\r?\n$/,'')
+  if(own.test(bare)){inside=found=true;kept.length=0;continue}
+  if(inside&&header.test(bare)){
+   inside=false
+   // One blank line is enough where the table was.
+   while(kept.length&&!kept[0].trim()&&!out.at(-1)?.trim())kept.shift()
+   out.push(...kept.splice(0))
+  }
+  if(!inside){out.push(line);continue}
+  if(!whole(bare))return null
+  // Blank lines and comments right before the next table belong to that table.
+  if(/^\s*(#|$)/.test(bare))kept.push(line);else kept.length=0
+ }
+ return found?out.concat(kept).join(''):null
+}
+// A merovant server written in some other way than its own table, or a file that appending would break.
+function codexTrouble(text){
+ const lines=text.replace(/^\s*#.*$/gm,'')
+ const table=lines.split(/^\s*\[\s*mcp_servers\s*\]\s*$/m)[1]?.split(/^\s*\[/m)[0]||''
+ if(/^[^#\n]*\bmcp_servers\b[^\n#]*\bmerovant\b/m.test(lines)||/^\s*["']?merovant["']?\s*[.=]/m.test(table))return 'There is already a merovant server in this file.'
+ // Appending after an inline table or inside an open string would break the file.
+ if(/^\s*(mcp_servers\s*=|\[\[\s*mcp_servers)/m.test(lines)||['"""',"'''"].some(q=>(lines.split(q).length-1)%2))return 'This file is written in a way that cannot be extended safely.'
+ return null
+}
 // What the file holds now, or why it must not be touched.
 function inspect(client,old){
  const text=old?.text.replace(/^\uFEFF/,'')??''
  if(client==='codex'){
-  const lines=text.replace(/^\s*#.*$/gm,'')
-  const table=lines.split(/^\s*\[\s*mcp_servers\s*\]\s*$/m)[1]?.split(/^\s*\[/m)[0]||''
-  if(/^[^#\n]*\bmcp_servers\b[^\n#]*\bmerovant\b/m.test(lines)||/^\s*["']?merovant["']?\s*[.=]/m.test(table))return {why:'There is already a merovant server in this file.'}
-  // Appending after an inline table or inside an open string would break the file.
-  if(/^\s*(mcp_servers\s*=|\[\[\s*mcp_servers)/m.test(lines)||['"""',"'''"].some(q=>(lines.split(q).length-1)%2))return {why:'This file is written in a way that cannot be extended safely.'}
-  return {has:false}
+  const rest=withoutMerovant(text),why=codexTrouble(rest??text)
+  return why?{why}:{has:rest!==null,rest}
  }
  let json={}
  if(text.trim())try{json=JSON.parse(text)}catch{return {why:'This file is not plain JSON (broken, or with comments).'}}
@@ -156,7 +192,10 @@ function inspect(client,old){
 }
 function merged(client,old,found,url,keyed,key){
  if(client==='codex'){
-  const text=old?.text??'',eol=text.includes('\r\n')?'\r\n':'\n'
+  const eol=old?.text.includes('\r\n')?'\r\n':'\n'
+  let text=found.rest??old?.text??''
+  // The old tables are gone, so the blank lines that led to them go too.
+  if(found.has)text=text.replace(/(\r?\n)(\r?\n)+$/,'$1')
   return text+(text?(text.endsWith('\n')?'':eol)+eol:'')+toml(url,keyed,key).replaceAll('\n',eol)+eol
  }
  const {json,box}=found

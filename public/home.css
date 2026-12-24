@@ -208,6 +208,7 @@
 .sitefoot .signature{font:400 clamp(84px,11.6vw,214px)/.8 var(--display);letter-spacing:-.045em;color:#f3e4bf;min-height:0;padding:8px 0 .04em;margin-left:-.03em}
 .sitefoot .signature:hover{color:#fff}
 .sitefoot .colophon p{font:italic 24px/1.2 var(--display);color:#e4d9bd;margin:0}
+.sitefoot .follow{display:grid;justify-items:end;gap:4px}.sitefoot .follow>div{display:flex;gap:26px}.sitefoot .follow a{display:flex;align-items:center;font-size:15.5px}
 .sitefoot h3{margin:0 0 4px;font:italic 24px/1 var(--display);color:var(--brass)}
 .sitefoot>div:not(.colophon,.copyright,.tide){display:grid;grid-template-columns:1fr 1fr;align-content:start;justify-items:start;gap:0 18px}
 .sitefoot>div>h3{grid-column:1/-1}
@@ -273,6 +274,7 @@
 .sitefoot>div:not(.colophon,.copyright,.tide){grid-template-columns:1fr}
 .sitefoot .signature{font-size:23.5vw}
 .sitefoot .colophon p{font-size:20px}
+.sitefoot .follow{justify-items:start}
 }
 
 @media(max-width:380px){.pathEnd .ico{display:none}}

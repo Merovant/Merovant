@@ -4,6 +4,10 @@
   "private": true,
   "description": "Your AI writes orders for tokenized US stocks inside your limits. You sign them in your own wallet.",
   "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Merovant/Merovant.git" },
+  "homepage": "https://merovant.sbs",
+  "bugs": "https://github.com/Merovant/Merovant/issues",
+  "keywords": ["mcp", "model-context-protocol", "ai-agents", "tokenized-stocks", "cow-protocol", "ethereum", "self-hosted"],
   "type": "commonjs",
   "engines": { "node": ">=24" },
   "scripts": {
@@ -12,6 +16,7 @@
     "test": "node --test \"test/*.test.mjs\"",
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"server/**\" --test-coverage-include=server.mjs \"test/*.test.mjs\"",
     "quotes": "node markets.mjs --snapshot && node candles.mjs --save-bars",
+    "check-docs": "node scripts/check-docs.mjs",
     "smoke": "node scripts/smoke.mjs",
     "prove": "node scripts/prove.mjs"
   },

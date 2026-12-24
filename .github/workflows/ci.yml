@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: {node-version: 24, cache: npm}
       - run: npm ci --ignore-scripts
+      - name: Links, images and MCP tools in the documentation
+        run: node scripts/check-docs.mjs
       - name: Tests with coverage
         run: npm run coverage 2>&1 | tee coverage.txt
       - name: Show the result on the run page

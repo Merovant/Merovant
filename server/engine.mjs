@@ -24,10 +24,10 @@ function desk({config,state:s,prices,now,out,waiting=[]}){
   s.said[key]=topic
   out.push({kind:'decision',reason,...extra})
  }
- function write(key,{side,symbol,want,reason,rule=null,exit=false,all=false}){
+ function write(key,{side,symbol,want,units=null,reason,rule=null,exit=false,all=false}){
   const px=prices[symbol],pos=s.positions[symbol]||{micro:0,cost:0},others=waiting.filter(w=>w.symbol===symbol)
   // One order per stock at a time. A protective exit takes the place of orders nobody signed yet.
-  if(exit?others.some(w=>w.exit||w.signed&&w.side==='sell'):taken.has(symbol)){refusal='An order for '+symbol+' already waits in this fund. The owner has to sign or decline it first.';return false}
+  if(exit?others.some(w=>w.exit||w.signed&&w.side==='sell'):taken.has(symbol)){refusal=others.some(w=>w.signed)?'An order for '+symbol+' in this fund is signed and not finished yet. Wait until it is filled, or the owner cancels it.':'An order for '+symbol+' already waits in this fund. The owner has to sign or decline it first.';return false}
   if(!exit&&s.trades>=limits.maxTradesPerDay){say(key,'day-limit','Blocked. The daily limit of '+limits.maxTradesPerDay+' orders is used up.',{symbol});return false}
   let micro=null,amount
   if(side==='buy'){
@@ -41,7 +41,9 @@ function desk({config,state:s,prices,now,out,waiting=[]}){
    free-=amount
   }else{
    if(!pos.micro){say(key,'nothing-held','Nothing to sell. The fund holds no '+symbol+'.',{symbol});return false}
-   micro=exit?pos.micro:Math.min(pos.micro,Math.ceil((all?cents(limits.maxTradeUsd):Math.min(want,cents(limits.maxTradeUsd)))*MICRO/px))
+   // units: an agent named a number of tokens. Going through cents and back would sell a little more or less than that.
+   const most=Math.ceil((all?cents(limits.maxTradeUsd):Math.min(want,cents(limits.maxTradeUsd)))*MICRO/px)
+   micro=exit?pos.micro:Math.min(pos.micro,units===null?most:Math.min(units,Math.ceil(cents(limits.maxTradeUsd)*MICRO/px)))
    amount=value(micro,px)
    if(amount<SMALLEST){say(key,'small','Skipped. The order is below '+usd(SMALLEST)+'.',{symbol});return false}
   }
@@ -61,10 +63,10 @@ function desk({config,state:s,prices,now,out,waiting=[]}){
 }
 
 // One order from an AI agent. It is written within the limits, trimmed to them, or refused with the reason.
-export function order({config,state,prices,now,waiting,symbol,side,cents,all=false,reason}){
+export function order({config,state,prices,now,waiting,symbol,side,cents,units=null,all=false,reason}){
  const events=[],d=desk({config,state,prices,now,waiting,out:events})
  if(d.breached())return {events,halt:true,refused:events.at(-1).reason}
- const done=d.write('agent:'+symbol,{side,symbol,want:cents,all,reason})
+ const done=d.write('agent:'+symbol,{side,symbol,want:cents,units,all,reason})
  return {events,halt:false,refused:done?null:d.refusal()}
 }
 

@@ -1,0 +1,4 @@
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Merovant/Merovant/security/advisories/new
+    about: Private. Do not open a public issue for it.

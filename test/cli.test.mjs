@@ -34,7 +34,7 @@ const good=()=>async()=>new Response(JSON.stringify({result:{content:[{text:JSON
 
 test('help, version and mistakes: exit codes and no stack traces',async t=>{
  const s=sandbox(t)
- for(const line of ['','--help','help','connect --help']){const r=await s.go(line);assert.equal(r.code,0);assert.match(r.out,/npx merovant connect/)}
+ for(const line of ['','--help','help','connect --help']){const r=await s.go(line);assert.equal(r.code,0);assert.match(r.out,/node cli\/merovant\.mjs/);assert.match(r.out,/connect <client>/)}
  assert.equal((await s.go('--version')).out,VERSION+'\n')
  for(const line of ['dance','connect','connect vim','quote','quote NVDA ten','quote NVDA -5','quote NVDA 0','price','market now','quote NVDA --yes','connect cursor --key --no-key','connect cursor --token=x']){
   const r=await s.go(line);assert.equal(r.code,2,line);assert.doesNotMatch(r.all,/\n\s+at /,line)
@@ -105,18 +105,31 @@ test('vscode: the key is asked by VS Code and never written',async t=>{
  r=await s.go('connect vscode --yes',{env:{MEROVANT_KEY:FAKE}});assert.equal(r.code,0,r.all)
  assert.ok(!read(s.vscode).includes(FAKE));assert.equal(JSON.parse(read(s.vscode)).inputs.length,2)
 })
-test('codex: only appends, and never doubles or breaks a table',async t=>{
+test('codex: appends, and never doubles or breaks a table',async t=>{
  const s=sandbox(t,{fetch:good(),env:{MEROVANT_KEY:FAKE}})
  put(s.codex,'model = "x"\r\n\r\n[mcp_servers.other]\r\ncommand = "a"')
  const r=await s.go('connect codex --yes');assert.equal(r.code,0,r.all)
  assert.equal(read(s.codex),`model = "x"\r\n\r\n[mcp_servers.other]\r\ncommand = "a"\r\n\r\n[mcp_servers.merovant]\r\nurl = "${URL_}"\r\nhttp_headers = { Authorization = "Bearer ${FAKE}" }\r\n`)
  assert.equal(read(s.codex+'.bak'),'model = "x"\r\n\r\n[mcp_servers.other]\r\ncommand = "a"')
- for(const before of [read(s.codex),'[mcp_servers."merovant"]\nurl="a"\n','[ mcp_servers . merovant . http_headers ]\n','[mcp_servers]\nmerovant = {url="a"}\n','mcp_servers.merovant.url = "a"\n','mcp_servers = { a = {} }\n','x = """\nopen\n']){
+ for(const before of ['[mcp_servers]\nmerovant = {url="a"}\n','mcp_servers.merovant.url = "a"\n','mcp_servers = { a = {} }\n','x = """\nopen\n','[mcp_servers.merovant]\nargs = [\n "a",\n]\n','[mcp_servers.merovant]\nurl="a"\nnote = """\n[x]\n"""\n','[mcp_servers.merovant]\nurl="a"\n[mcp_servers]\nmerovant = {url="b"}\n','[mcp_servers.merovant]\nnot toml\n']){
   writeFileSync(s.codex,before)
   const again=await s.go('connect codex --yes');assert.equal(again.code,1,before);assert.equal(read(s.codex),before);assert.match(again.out,/\[mcp_servers\.merovant\]/);assert.ok(!again.all.includes(FAKE))
  }
  writeFileSync(s.codex,'# mcp_servers.merovant was here\n[mcp_servers.merovant_old]\nurl="a"\n')
  assert.equal((await s.go('connect codex --yes')).code,0,'a comment and a similar name do not count')
+})
+test('codex: an earlier merovant entry is replaced only after a yes, and nothing else changes',async t=>{
+ const s=sandbox(t,{fetch:good(),env:{MEROVANT_KEY:FAKE}})
+ const head='model = "x"\n\n',tail='# the next one\n[mcp_servers.other]\nargs = [\n  "a",\n]\n[mcp_servers.merovant_old]\nurl="o"\n'
+ const before=head+'[mcp_servers."merovant"]\nurl = "https://old.example/mcp" # old\nhttp_headers = { Authorization = "Bearer [old]" }\n\n'+tail+'\n[ mcp_servers . merovant . env ]\nA = "1"\n'
+ put(s.codex,before)
+ let r=await s.go('connect codex');assert.equal(r.code,1,r.all);assert.match(r.asked.at(-1),/Replace/);assert.equal(read(s.codex),before);assert.ok(!existsSync(s.codex+'.bak'))
+ s.answers.push('y');r=await s.go('connect codex');assert.equal(r.code,0,r.all);assert.match(r.out,/replace the server "merovant"/);assert.ok(!r.all.includes(FAKE))
+ assert.equal(read(s.codex),head+tail+`\n[mcp_servers.merovant]\nurl = "${URL_}"\nhttp_headers = { Authorization = "Bearer ${FAKE}" }\n`)
+ assert.equal(read(s.codex+'.bak'),before)
+ const once=read(s.codex);r=await s.go('connect codex --yes');assert.equal(r.code,0,r.all);assert.equal(read(s.codex),once,'a second run changes nothing')
+ writeFileSync(s.codex,'[mcp_servers.merovant]\r\nurl = "a"\r\n');assert.equal((await s.go('connect codex --yes --no-key')).code,0)
+ assert.equal(read(s.codex),`[mcp_servers.merovant]\r\nurl = "${URL_}"\r\n`)
 })
 test('claude code: no shell, no key in the arguments, replace only after a yes',async t=>{
  const bin=temp(t);writeFileSync(join(bin,process.platform==='win32'?'claude.exe':'claude'),'x')

@@ -1,0 +1,20 @@
+node_modules/
+data/
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+*.log
+coverage.txt
+# Reports written by scripts/prove.mjs and proof/sale.mjs
+/proof.md
+sale.md
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+
+# Downloaded from Yahoo Finance on the first start, not ours to redistribute
+public/snapshot.js
+public/bars.js

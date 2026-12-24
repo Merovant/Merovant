@@ -2,7 +2,7 @@
 
 ## Report a problem
 
-Please report it privately: open the **Security** tab of this repository and choose **Report a vulnerability**. Do not open a public issue for it. Say what you did, what happened and what you expected. Test on your own copy, not on other people's funds or keys.
+Please report it privately: open the **Security** tab of this repository and choose **Report a vulnerability**. Do not open a public issue for it. Say what you did, what happened and what you expected. Do not include a real wallet key, seed phrase or agent key. Test on your own copy, not on other people's funds or keys.
 
 ## What is at stake
 

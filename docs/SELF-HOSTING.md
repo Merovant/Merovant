@@ -3,13 +3,27 @@
 You need a server with Docker and a domain that points to it.
 
 ```sh
-cd deploy
+git clone https://github.com/Merovant/Merovant.git
+cd Merovant/deploy
 PUBLIC_ORIGIN=https://your.domain docker compose up -d --build
 ```
 
+Ports 80 and 443 must be open. To keep your settings, write them into `deploy/.env`, one `NAME=value` per line, starting with `PUBLIC_ORIGIN`. Docker Compose reads that file by itself. Git ignores it. To see what the server says, run `docker compose logs app` in the same folder. To update, run `git pull`, then the `up` command again.
+
 Caddy gets the certificate and is the only container with open ports. The app runs as an ordinary user with a read-only file system and no extra privileges. The data is in the `data` volume, so include it in your backups.
 
-Without Docker, set these variables and run `npm start` behind your own proxy:
+Without Docker you need [Node.js 24](https://nodejs.org/) or newer. In the folder of the repository run `npm ci --ignore-scripts`, set the variables, then run `npm start` behind your own proxy. The server does not read a `.env` file by itself. Set the variables in your shell or service manager:
+
+```sh
+PUBLIC_ORIGIN=https://your.domain npm start          # bash or zsh
+```
+
+```powershell
+$env:PUBLIC_ORIGIN = "https://your.domain"; npm start
+```
+
+With `PUBLIC_ORIGIN` set, the site answers only to that host name, so `http://127.0.0.1:48163` in a browser on the server shows "Not Found". Ask `/healthz` there instead.
+
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -31,6 +45,8 @@ Before you open it to others:
 
 - Replace the legal pages in `public/docs.js`. They are Italian drafts for merovant.sbs.
 - Read the terms of Yahoo Finance for your use of its quotes.
+
+On your own computer, `Public.cmd` (Windows, needs [ngrok](https://ngrok.com/)) gives the running server a public address for MCP only. Through it a client needs an agent key, and the site is not shown.
 
 ## Backups
 

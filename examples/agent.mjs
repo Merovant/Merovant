@@ -1,5 +1,6 @@
 // Plays an AI agent against a running server: checks a price, writes an order, then takes it back.
 // Run: MCP_KEY=mrv_... node examples/agent.mjs   (MCP_URL defaults to this computer). The key needs the Orders permission.
+// The order is written only if real orders are on (TOKEN_TRADING) and the wallet holds the USDC. Otherwise you see why not.
 // The order is about real money, but it only waits for a signature. This script withdraws it at the end.
 import {Client} from '@modelcontextprotocol/sdk/client/index.js'
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'

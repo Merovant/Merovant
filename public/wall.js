@@ -6,7 +6,7 @@
  const dayName=iso=>new Date(iso+'T12:00:00Z').toLocaleString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})
  const utc=t=>at(t,{timeZone:'UTC',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' UTC'
  const nyDay=t=>new Date(t*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'})
- const num=(n,d=2)=>n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
+ const num=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})
  const side=n=>n>0?'up':n<0?'down':'flat'
  const signed=(n,d=2)=>(n>0?'+':n<0?'−':'')+num(Math.abs(n),d)
  const pc=n=>n===null||n===undefined?'—':signed(n)+'%'
@@ -58,6 +58,8 @@
    const s=session()
    items=[...wall.indexes.map(q=>[q.symbol,q,-1,`<em>${esc(q.name)}</em> ${level(q)} ${move(q.pct)}`]),...wall.stocks.map((q,i)=>[q.symbol,q,i,`<b>${esc(q.symbol)}</b> $${num(q.price)} ${move(q.pct)}`])]
    note='Yahoo Finance · '+s.text+(failed?' · Saved':' · May be delayed')
+  }else if(!quotes.length){
+   items=[];note=NO_PRICES
   }else{
    items=quotes.map((q,i)=>{const v=q.values.at(-1);return [q.symbol,q,i,`<b>${esc(q.symbol)}</b> $${num(v.price)} ${move(v.pct)}`]})
    note='Yahoo Finance · '+(quotes.some(q=>q.cached)?'Saved snapshot, ':'May be delayed, ')+utc(Math.min(...quotes.map(q=>q.time)))
@@ -134,7 +136,7 @@
  const cell=q=>{
   const others=Object.keys(NAMES).filter(k=>k!==span),p=q[span]
   const label=`${q.symbol}, ${q.name}, $${num(q.price)}, ${Object.entries(NAMES).map(([k,n])=>n+' '+pc(q[k])).join(', ')}${q.cached?', saved '+utc(q.time):''}. Show candles`
-  return `<span class="who">${mark(q.symbol)}<b>${esc(q.symbol)}</b></span><span class="pc ${side(p)}"><i>${p===null?'':arrow(p)}</i>${p===null?'—':pc(p).slice(0,-1)+'<small>%</small>'}</span><span class="name">${esc(q.name)}</span><span class="price">$${num(q.price)}</span>${spark(q.line)}<span class="vol">${q.cached?'Saved '+at(q.time,{timeZone:'UTC',month:'short',day:'numeric'}):q.volume?short(q.volume)+' sh':''}</span><span class="rest">${others.map(k=>`<span>1${NAMES[k][0].toUpperCase()} <span class="${side(q[k])}">${pc(q[k])}</span></span>`).join('')}</span>${q.yearPos===null?'':`<span class="year"><i style="left:${q.yearPos}%"></i></span>`}<span class="spoken">${esc(label)}</span>`
+  return `<span class="who">${mark(q.symbol)}<b>${esc(q.symbol)}</b></span><span class="pc ${side(p)}"><i>${p===null?'':arrow(p)}</i>${p===null?'—':pc(p).slice(0,-1)+'<small>%</small>'}</span><span class="name">${esc(q.name)}</span><span class="price">$${num(q.price)}</span>${spark(q.line)}<span class="vol">${q.cached?'Saved '+at(q.time,{timeZone:'UTC',month:'short',day:'numeric'}):q.volume?short(q.volume)+' sh':''}</span><span class="rest">${others.map(k=>`<span>1${NAMES[k][0].toUpperCase()} <span class="${side(q[k])}">${pc(q[k])}</span></span>`).join('')}</span>${q.yearPos===null?'':`<span class="year"><i style="left:${Number(q.yearPos)}%"></i></span>`}<span class="spoken">${esc(label)}</span>`
  }
  function tiles(){
   const host=$('tiles')
@@ -185,7 +187,7 @@
   const wide=Math.max(...s.sectors.map(x=>Math.abs(x.pct)))||1
   host.innerHTML=`<section class="pulls"><h3>Furthest moves of the day</h3><div class="pullHead"><span>Falling</span><span>Rising</span></div>${Array.from({length:Math.max(up.length,down.length)},(_,i)=>`<div class="pullRow">${pull(down[i],'down')}${pull(up[i],'up')}</div>`).join('')}</section>
 <section class="paid"><h3>Where the money went</h3>${paid.map(q=>`<button data-pick="${esc(q.symbol)}" style="--w:${q.volume*q.price/most}">${mark(q.symbol)}<b>${esc(q.symbol)}</b><span>≈ $${short(q.volume*q.price)}</span><i class="meter" aria-hidden="true"></i></button>`).join('')||'<p>No volume reported yet.</p>'}</section>
-<section class="sectors"><h3>Sectors, average move</h3>${s.sectors.map(x=>`<div class="sectorRow ${side(x.pct)}" style="--w:${Math.abs(x.pct)/wide}"><span>${esc(x.name)} <small>${x.count}</small></span><span class="rod" aria-hidden="true"><i></i></span>${move(x.pct)}</div>`).join('')}</section>`
+<section class="sectors"><h3>Sectors, average move</h3>${s.sectors.map(x=>`<div class="sectorRow ${side(x.pct)}" style="--w:${Math.abs(x.pct)/wide}"><span>${esc(x.name)} <small>${Number(x.count)}</small></span><span class="rod" aria-hidden="true"><i></i></span>${move(x.pct)}</div>`).join('')}</section>`
  }
  $('ledger').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)show(b.dataset.pick)}
 

@@ -2,9 +2,10 @@
 import {createServer} from 'node:http'
 import {Wallet} from 'ethers'
 import {createSwap} from '../server/swap.mjs'
+import {USDC} from '../server/tokens.mjs'
 const quiet={log(){},warn(){},error(){}},real=createSwap({ask:async()=>{throw Error('offline')},rpcs:['https://one.test'],log:quiet})
-// One share per token. Every wallet holds the same USDC, $10,000 unless a test says otherwise.
-export const exchange=(more={})=>({trading:true,parse:real.parse,fair:async()=>({price:100,shares:1}),allowance:async()=>({held:10n**10n,allowed:0n}),
+// One share per token. Every wallet holds the same USDC, $10,000 unless a test says otherwise, and plenty of every token.
+export const exchange=(more={})=>({trading:true,parse:real.parse,fair:async()=>({price:100,shares:1}),allowance:async token=>({held:token===USDC?10n**10n:10n**22n,allowed:0n}),
  balances:async()=>({usdc:10n**10n,eth:0n,tokens:{}}),quote:async()=>({}),list:()=>({}),cow:{look:async()=>null,txOf:async()=>null},...more})
 // Signs in on a running site and returns the cookie.
 export async function signIn(origin,wallet=Wallet.createRandom()){

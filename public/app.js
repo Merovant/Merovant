@@ -91,7 +91,7 @@ let walletThen
 function login(then){
  walletThen=then
  if(user.address){
-  modal(`<small>Signed in</small><h2>Your wallet</h2><p class="address">${user.address}</p><p>Your orders, funds, agent keys and watchlist are kept under this address.</p><p id="status" role="status"></p><div class="bar"><button class="solid" id="myFunds">My funds</button><button id="copyAddress">Copy address</button><button id="sign">Sign out</button></div><p class="credit">Signing in never moves anything. Buying or selling a stock is always a separate request that you confirm in the wallet. Nobody from Merovant will ask for your recovery phrase.</p>`)
+  modal(`<small>Signed in</small><h2>Your wallet</h2><p class="address">${esc(user.address)}</p><p>Your orders, funds, agent keys and watchlist are kept under this address.</p><p id="status" role="status"></p><div class="bar"><button class="solid" id="myFunds">My funds</button><button id="copyAddress">Copy address</button><button id="sign">Sign out</button></div><p class="credit">Signing in never moves anything. Buying or selling a stock is always a separate request that you confirm in the wallet. Nobody from Merovant will ask for your recovery phrase.</p>`)
   $('myFunds').onclick=()=>{panel.close();location.hash='control'}
   $('copyAddress').onclick=async()=>{try{await navigator.clipboard.writeText(user.address);$('status').textContent='Address copied.'}catch{$('status').textContent='Select the address above to copy it.'}}
   $('sign').onclick=async()=>{try{await signOut();panel.close()}catch{$('status').textContent='Sign-out did not complete. Please try again.'}}

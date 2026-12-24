@@ -4,9 +4,9 @@ This page lists what was checked, how, and what was not. Every check here can be
 
 | What | Result | Repeat it |
 |---|---|---|
-| Tests, no network needed | 157 of 157 pass | `npm test` |
-| Server code covered by tests | 98% of lines, 91% of branches | `npm run coverage` |
-| A whole sale between two wallets on a copy of Ethereum | 9 of 9 steps, below | `npm ci`, then `cd proof && npm ci && npm run sale` |
+| Tests, no network needed | 244 of 244 pass | `npm test` |
+| Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
+| A whole sale between two wallets on a copy of Ethereum | 9 of 9 steps, below | `npm ci --ignore-scripts`, then `cd proof && npm ci --ignore-scripts && npm run sale` |
 | Known vulnerabilities in dependencies | 0 | `npm audit --omit=dev` |
 | The live site against Ethereum and CoW Protocol | 9 of 9, below | `npm run prove -- https://merovant.sbs` |
 | Tokens with a live price | 39 of 39 on 24 December 2026, 33 of them within 1% of the fair price, median gap 0.54% | `curl https://merovant.sbs/api/v1/tokens/radar` |

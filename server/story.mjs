@@ -11,8 +11,8 @@ const priced=(f,prices)=>Object.keys(f.state.positions).every(k=>prices?.[k]>0)
 const totalOf=(f,prices)=>priced(f,prices)?equity(f.state,prices):null
 const many=(n,word,words=word+'s')=>n+' '+(n===1?word:words)
 
-// Only what changed or stopped something. Waiting and holding notes would bury it.
-const important=r=>r.kind==='trade'||r.kind==='order'||r.kind==='manager'||r.kind==='decision'&&r.reason.startsWith('Blocked.')
+// Only what changed or stopped something, the end of an order without a trade included. Waiting and holding notes would bury it.
+const important=r=>r.kind==='trade'||r.kind==='order'||r.kind==='manager'||r.kind==='decision'&&(!!r.order||r.reason.startsWith('Blocked.'))
 const line=r=>({seq:r.seq,at:iso(r.at),kind:r.kind,reason:clip(r.reason),...(r.kind==='trade'||r.kind==='order'?{side:r.side,symbol:r.symbol,amountUsd:usd(r.cents)}:{}),...(r.agent?{byAgent:true}:{})})
 // Receipts newest first, read back until the period is covered. Bounded, so one busy fund cannot stall the brief.
 function since(receiptsOf,id,start){

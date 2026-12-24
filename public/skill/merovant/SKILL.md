@@ -43,7 +43,8 @@ Call `start_here`. One call returns what this connection may do, whether the mar
 
 Works only with the propose permission.
 
-1. `my_stocks`: what the wallet holds. `my_orders`: what already waits. Do not write the same order twice.
+0. `start_here` says whether orders are open to this wallet. If `orders.switchedOn` is false, stop and pass on the reason in `orders.how`.
+1. `my_stocks`: what the wallet holds. A key for one fund does not have it, use `get_fund` there. `my_orders`: what already waits. Do not write the same order twice.
 2. `token_quote` for the same stock, side and amount. On `stop`, do not write a market order. Say why.
 3. Agree on the order with the person first: stock, side, amount, and either the price of the moment or `limitPriceUsd` with `validDays`. Compare the limit with the token price, not the share price.
 4. `propose_order` with an honest reason of one or two sentences. The person reads it next to the button, and it stays in the records for good.
@@ -82,7 +83,7 @@ To change a running fund, read it with `get_fund`, then send `change_rules` with
 
 ## Review a fund
 
-1. `get_fund`: value, cash, positions, rules, limits, `ordersWaiting`, `ordersLeftToday`.
+1. `get_fund`: value, cash, positions, rules, limits, `ordersWaiting` (not signed yet), `ordersOpen` (signed, not filled yet), `ordersLeftToday`.
 2. `fund_receipts`: `order` was written, `trade` was signed and filled, `decision` was held, blocked, declined or expired.
 3. Compare each order with the rule that caused it. Name blocked ones, they show which limit is doing the work.
 4. Report in this order: what waits for a signature, value and return, what the fund did, which limit mattered, one suggestion at most.

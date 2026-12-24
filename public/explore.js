@@ -5,9 +5,9 @@ const radar={rows:new Map(),failed:false,at:0}
 const BEARING=[180,146,112],STARS=['NVDA','TSLA','AAPL'] // degrees clockwise from the right
 const SHORT=12
 let star=0,scale=2,chosenToken='NVDA',tabMode='all',allRows=false
-const price=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
-const lastOf=s=>quotes.find(q=>q.symbol===s).values.at(-1)
-const ageText=r=>r.ageMinutes<1?'just now':r.ageMinutes<60?r.ageMinutes+' min ago':Math.floor(r.ageMinutes/60)+' h ago'
+const price=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const lastOf=s=>quotes.find(q=>q.symbol===s)?.values.at(-1)
+const ageText=r=>r.ageMinutes<1?'just now':r.ageMinutes<60?Number(r.ageMinutes)+' min ago':Math.floor(r.ageMinutes/60)+' h ago'
 const gapText=r=>r.lossPct===null?'no fair price now':Math.abs(r.lossPct)<.005?'at the fair price':Math.abs(r.lossPct).toFixed(2)+'% '+(r.lossPct>0?'above':'below')+' fair'
 const gapKind=r=>Math.abs(r.lossPct)<=.1?'Kept':r.lossPct>0?'Sell':'Buy'
 const press=(box,index)=>box.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)))
@@ -22,7 +22,7 @@ function chapter(i){
  // A level arm would run into its own label, so it stops short of it.
  $('limb').classList.toggle('level',BEARING[i]===180)
  const line=(k,n,note)=>`<li><b>${k}</b><strong>${n}</strong><span>${note}</span></li>`
- setHtml($('featured'),`<a class="fundTitle" href="#trade/${s}">${logo(s)}<span>${companies[s]}</span><small>Trade ${s}on ↗</small></a><ul>${line('Share',price(v.price),(v.pct>=0?'+':'−')+Math.abs(v.pct).toFixed(2)+'% on the day')}${r?line('Token',price(r.priceUsd),gapText(r)+', '+ageText(r)):line('Token','—',radar.failed?'not reaching us now':'being measured')}</ul>`)
+ setHtml($('featured'),`<a class="fundTitle" href="#trade/${s}">${logo(s)}<span>${companies[s]}</span><small>Trade ${s}on ↗</small></a><ul>${v?line('Share',price(v.price),(v.pct>=0?'+':'−')+Math.abs(v.pct).toFixed(2)+'% on the day'):line('Share','—','not available right now')}${r?line('Token',price(r.priceUsd),gapText(r)+', '+ageText(r)):line('Token','—',radar.failed?'not reaching us now':'being measured')}</ul>`)
  window.aimSight?.()
 }
 function renderMetrics(){
@@ -66,12 +66,12 @@ function renderDirectory(){
  for(const id of ['all','mine'])$(id).setAttribute('aria-pressed',String(tabMode===id))
  const text=$('query').value.toLowerCase().trim(),sector=$('asset').value,order=$('sort').value,gap=s=>Math.abs(radar.rows.get(s)?.lossPct??1e6)
  const list=LISTED.filter(s=>(tabMode==='all'||user.list.includes(s))&&(!sector||sectors[sector][s])&&(s+'on '+companies[s]).toLowerCase().includes(text))
- list.sort((a,b)=>(order==='day'?Math.abs(lastOf(b).pct)-Math.abs(lastOf(a).pct):order==='gap'?gap(a)-gap(b):0)||companies[a].localeCompare(companies[b]))
+ list.sort((a,b)=>(order==='day'?Math.abs(lastOf(b)?.pct??0)-Math.abs(lastOf(a)?.pct??0):order==='gap'?gap(a)-gap(b):0)||companies[a].localeCompare(companies[b]))
  if(!list.length)return setHtml($('rows'),'<p>'+(tabMode==='mine'&&!user.list.length?'Your watchlist is empty. Press ☆ next to a stock to keep it here.':'No matches. Try another sector or name.')+'</p><button class="outline" onclick="resetDirectory()">Show all stocks</button>')
  const shown=allRows||text||sector||tabMode==='mine'?list:list.slice(0,SHORT)
  setHtml($('rows'),`<div class="folioHead" aria-hidden="true"><span>Stock</span><span>Share, today</span><span>Token on Ethereum</span><span>Against fair</span></div>`+shown.map(s=>{
   const v=lastOf(s),r=radar.rows.get(s),kept=user.list.includes(s)
-  return `<div class="folio">${logo(s)}<div class="fName"><a href="#trade/${s}">${companies[s]}</a><small>${s}on · ${sectorOf(s)}</small></div><div class="fShare">${price(v.price)} ${percent(v.pct)}</div><div class="fToken">${r?price(r.priceUsd)+`<small>${ageText(r)}</small>`:'<small>not measured yet</small>'}</div><div class="fGap ${r&&r.lossPct!==null?gapKind(r):''}">${r?gapText(r):'—'}</div><button class="keep" aria-pressed="${kept}" aria-label="${kept?'Remove':'Add'} ${companies[s]} ${kept?'from':'to'} watchlist" onclick="save('${s}')">${kept?'★':'☆'}</button></div>`
+  return `<div class="folio">${logo(s)}<div class="fName"><a href="#trade/${s}">${companies[s]}</a><small>${s}on · ${sectorOf(s)}</small></div><div class="fShare">${v?price(v.price)+' '+percent(v.pct):'—'}</div><div class="fToken">${r?price(r.priceUsd)+`<small>${ageText(r)}</small>`:'<small>not measured yet</small>'}</div><div class="fGap ${r&&r.lossPct!==null?gapKind(r):''}">${r?gapText(r):'—'}</div><button class="keep" aria-pressed="${kept}" aria-label="${kept?'Remove':'Add'} ${companies[s]} ${kept?'from':'to'} watchlist" onclick="save('${s}')">${kept?'★':'☆'}</button></div>`
  }).join('')+(list.length>shown.length?`<button class="outline moreRows" onclick="allRows=true;renderDirectory()">Show all ${list.length} stocks</button>`:''))
 }
 function resetDirectory(){$('query').value='';$('asset').value='';directory('all')}

@@ -10,12 +10,14 @@ function pauseTicker(){
  $('pause').setAttribute('aria-label',paused?'Play ticker':'Pause ticker')
 }
 $('pause').onclick=()=>{paused=!paused;pauseTicker()}
+// A first start without internet has no saved prices. The page says so instead of showing made-up ones.
+const NO_PRICES='Prices are not available right now.'
 function ticker(){
  const tape=quotes.map((q,i)=>{
  const v=q.values.at(-1)
  return `<button title="${stamp(q)} · May be delayed" onclick="stock(${i})">${logo(q.symbol)}${q.symbol} <span>$${v.price.toFixed(2)}</span> ${percent(v.pct)}</button>`
  }).join('')
- $('strip').innerHTML='<div>'+tape+'</div><div inert>'+tape+'</div>'
+ $('strip').innerHTML=tape?'<div>'+tape+'</div><div inert>'+tape+'</div>':'<div><p>'+NO_PRICES+'</p></div><div inert></div>'
  $('strip').lastChild.removeAttribute('inert')
  $('strip').lastChild.setAttribute('aria-hidden','true')
  $('strip').lastChild.querySelectorAll('button').forEach(b=>b.tabIndex=-1)
@@ -32,7 +34,7 @@ const seal=s=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w
 function logo(symbol){return '<img alt="" width="26" height="26" src="'+(marks[symbol]||seal(symbol))+'">'}
 // The glasshouse in home.js draws one chosen stock from these quotes.
 function book(){
- $('asof').textContent=(quotes.some(q=>q.cached)?'Snapshot':'May be delayed')+' · '+stamp(quotes.reduce((a,b)=>a.time<b.time?a:b))
+ $('asof').textContent=!quotes.length?NO_PRICES:(quotes.some(q=>q.cached)?'Snapshot':'May be delayed')+' · '+stamp(quotes.reduce((a,b)=>a.time<b.time?a:b))
  window.drawTrade?.()
 }
 function stock(i){location.hash='trade/'+quotes[i].symbol}
@@ -40,7 +42,8 @@ async function refresh(){
  if(document.hidden)return
  try{
  const rows=await (await fetch('/api/markets')).json()
- if(rows.length!==priority.length)throw Error()
+ // Tickers and dates are printed as they are, so only the known shape gets in.
+ if(rows.length!==priority.length||!rows.every(q=>Object.hasOwn(companies,q.symbol)&&Number.isFinite(q.time)&&q.values.length&&q.values.every(v=>/^\d{4}-\d\d-\d\d$/.test(v.date)&&Number.isFinite(v.price)&&Number.isFinite(v.pct))))throw Error()
  quotes=rows
  }catch{quotes=quotes.map(q=>({...q,cached:true}))}
  ticker();book();window.syncDesk?.()

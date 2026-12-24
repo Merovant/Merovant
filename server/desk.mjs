@@ -5,6 +5,7 @@ import {randomBytes} from 'node:crypto'
 import {USDC,RELAYER,TOKENS,CHAIN} from './tokens.mjs'
 import {makeOrder,uidOf,orderToSign,cancelToSign,orderSignedBy,cancelSignedBy,approval} from './cow.mjs'
 import {STOP} from './swap.mjs'
+import {Conflict} from './store.mjs'
 export const SLIP={min:10,max:300,usual:50} // basis points
 const MARKET_LIFE=1200,OFFER_LIFE=600000,LOST_AFTER=600000,LOST_LOOKS=3600000,IDEA_LIFE=86400000,MAX_IDEAS=5,MAX_OPEN=20
 const fail=(status,message)=>{throw Object.assign(Error(message),{status})}
@@ -34,7 +35,8 @@ export function traders(setting=''){
 export function createDesk({store,swap,only=null,now=Date.now,log=console}){
  const who=address=>getAddress(address).toLowerCase()
  const trades=owner=>swap.trading&&(!only||only.has(owner))
- const mustTrade=owner=>{if(!trades(owner))fail(403,swap.trading?'Real orders are not open to this wallet yet':'Real orders are switched off on this server')}
+ const closedWhy=owner=>trades(owner)?null:swap.trading?'Real orders are not open to this wallet yet':'Real orders are switched off on this server'
+ const mustTrade=owner=>{const why=closedWhy(owner);if(why)fail(403,why)}
  const preparing=new Set() // wallets with a prepare under way
  const legs=o=>({sell:o.side==='buy'?USDC:TOKENS[o.symbol],buy:o.side==='buy'?TOKENS[o.symbol]:USDC,inDec:o.side==='buy'?6:18,outDec:o.side==='buy'?18:6})
  const view=r=>{
@@ -64,6 +66,10 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
   const price=parseUnits(o.lim.toFixed(2),6),amount=parseUnits(o.amount,l.inDec)
   return o.side==='buy'?amount*10n**18n/price:amount*price/10n**18n
  }
+ const farLimit=(o,fairUsd)=>{
+  const worse=(o.side==='buy'?o.lim/fairUsd-1:1-o.lim/fairUsd)*100
+  if(worse>STOP)fail(409,`This limit is ${worse.toFixed(1)}% worse than the fair price of $${fairUsd.toFixed(2)}. Check the number`)
+ }
  // Settled, cancelled or expired: CoW Protocol is asked, never guessed.
  async function refresh(r){
   // CoW had no record of a lost order, but it may only have been slow to show it. So it is asked for one more hour. What CoW refused is final.
@@ -83,6 +89,9 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
   if(seen.status==='cancelled'||seen.status==='expired')return store.moveOrder(r.id,r.status,seen.status,body,now())
   return r.status==='open'?r:store.moveOrder(r.id,r.status,'open',body,now())
  }
+ // Two looks at one order at once: the slower one gets what the faster one wrote down.
+ const latest=r=>refresh(r).catch(e=>{if(e instanceof Conflict)return store.order(r.id);throw e})
+ const roomForOne=owner=>{if(store.orders(owner).filter(r=>['sending','open'].includes(r.status)).length>=MAX_OPEN)fail(409,'You already have '+MAX_OPEN+' open orders. Cancel one first')}
  // The signed text of a draft that may still be sent.
  function draft(owner,id){
   const r=get(owner,id)
@@ -99,7 +108,7 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
   if(old&&!['proposed','prepared'].includes(old.status))fail(409,'This order was already decided')
   const o=old||shape(input),l=legs(o),p=swap.parse(o)
   if(!Number.isInteger(slippage)||slippage<SLIP.min||slippage>SLIP.max)fail(400,'Slippage goes from 0.1% to 3%')
-  if(store.orders(owner).filter(r=>['sending','open'].includes(r.status)).length>=MAX_OPEN)fail(409,'You already have '+MAX_OPEN+' open orders. Cancel one first')
+  roomForOne(owner)
   const [{signed,fairUsd,view:quote},{held,allowed}]=await Promise.all([swap.offer(p,owner),swap.allowance(l.sell,owner)])
   if(fairUsd===null)fail(409,quote.note)
   let least
@@ -111,8 +120,7 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
    least=BigInt(accepted)*BigInt(10000-slippage)/10000n
    if(least<=0n||BigInt(signed.buyAmount)<least)fail(409,'The price moved below your minimum. Look at the new quote first')
   }else{
-   const worse=(o.side==='buy'?o.lim/fairUsd-1:1-o.lim/fairUsd)*100
-   if(worse>STOP)fail(409,`This limit is ${worse.toFixed(1)}% worse than the fair price of $${fairUsd.toFixed(2)}. Check the number`)
+   farLimit(o,fairUsd)
    least=limitOut(o,l)
   }
   const others=promised(owner,l.sell,old?.id),need=others+BigInt(p.amountIn)
@@ -127,14 +135,29 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
    approve:allowed<need?{from:owner,to:l.sell,data:approval(need),value:'0x0'}:null,spender:RELAYER,sign:orderToSign(order)}
  }
  return {
-  trades,
+  trades,closedWhy,
   // Before a fund opens: the wallet really holds its cash, next to what the other funds of the owner count on.
+  // Gives back the same check to run right before the fund is stored, because another one may have opened in between.
   async canFund(owner,cents){
    if(!/^0x[a-f0-9]{40}$/.test(owner))fail(403,'A fund works with a wallet. Connect one first')
    mustTrade(owner)
-   const taken=store.owned(owner).filter(f=>f.status!=='closed').reduce((n,f)=>n+Math.max(0,f.state.cash),0),{held}=await swap.allowance(USDC,owner),have=Number(held/10000n)
-   const say=c=>'$'+(c/100).toFixed(2)
-   if(have<taken+cents)fail(409,'This wallet holds '+say(have)+' in USDC'+(taken?', and '+say(taken)+' of it belongs to your other funds':'')+'. Choose a smaller budget or add USDC')
+   const {held}=await swap.allowance(USDC,owner),have=Number(held/10000n),say=c=>'$'+(c/100).toFixed(2)
+   const fits=()=>{
+    const taken=store.owned(owner).filter(f=>f.status!=='closed').reduce((n,f)=>n+Math.max(0,f.state.cash),0)
+    if(have<taken+cents)fail(409,'This wallet holds '+say(have)+' in USDC'+(taken?', and '+say(taken)+' of it belongs to your other funds':'')+'. Choose a smaller budget or add USDC')
+   }
+   fits()
+   return fits
+  },
+  // Before an agent writes an order down: could the person sign it at all? The wallet has to hold the amount, and the price has to be sane.
+  // Signing checks all of this again. So a service that does not answer right now does not stop the agent.
+  async check({owner,priced=true,...input}){
+   mustTrade(owner)
+   const o=shape(input),l=legs(o),p=swap.parse(o),quiet=e=>{if(e.status!==404&&(!e.status||e.status>=429))return null;throw e}
+   const [wallet,fair,quote]=await Promise.all([swap.allowance(l.sell,owner).catch(quiet),o.lim===null?null:swap.fair(o.symbol).catch(quiet),o.lim===null&&priced?swap.quote({symbol:o.symbol,side:o.side,amount:o.amount}).catch(quiet):null])
+   if(wallet)enough(o,l,wallet.held,promised(owner,l.sell),BigInt(p.amountIn))
+   if(fair)farLimit(o,fair.price)
+   if(quote?.verdict==='stop')fail(409,quote.note)
   },
   // An agent writes an idea down. It asks for nothing and moves nothing.
   propose({owner,agent,reason,...input},done){
@@ -146,7 +169,7 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
   },
   list(owner){return store.orders(owner).filter(r=>r.status!=='prepared').map(view)},
   one:(owner,id)=>view(get(owner,id)),
-  async update(owner,id){return view(await refresh(get(owner,id)))},
+  async update(owner,id){return view(await latest(get(owner,id)))},
   // Step one of signing: a fresh price, every check, then the exact text the wallet will show.
   // One at a time per wallet: each asks for a price ahead of everyone else.
   async prepare(input){
@@ -165,6 +188,7 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
    const r=draft(owner,id)
    if(uidOf(r.body.order,owner)!==uid)fail(409,'This order was changed in another tab. Reload and look again')
    if(store.uidKnown(uid))fail(409,'The same order was placed a moment ago. Look at your open orders first')
+   roomForOne(owner)
    enough(r,legs(r),held,promised(owner,token,id),BigInt(order.sellAmount))
    // Written down before it is sent: if the answer gets lost, the order is looked up, not sent twice.
    store.moveOrder(r.id,r.status,'sending',r.body,now(),uid)
@@ -193,7 +217,7 @@ export function createDesk({store,swap,only=null,now=Date.now,log=console}){
    if(r.status!=='open')fail(409,'This order is not open')
    if(typeof signature!=='string'||!cancelSignedBy(r.uid,signature,owner))fail(400,'The signature does not match')
    await swap.cow.cancel(r.uid,signature)
-   return view(await refresh(r).catch(()=>r))
+   return view(await latest(r).catch(()=>store.order(r.id)))
   },
   async holdings(owner){
    const b=await swap.balances(owner),rows=await Promise.all(Object.entries(b.tokens).map(async([symbol,n])=>{

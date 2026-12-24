@@ -42,10 +42,10 @@ You connect a wallet and create a key on the MCP page. It lasts 7, 30 or 90 days
 | `my_watches` | read | Your price watches, reached ones first |
 | `watch_price` | manage | Notes when a stock reaches a price. Never trades and sends no messages |
 | `remove_watch` | manage | Removes a price watch |
-| `create_fund` | manage | Starts a fund over a part of your USDC. Not for keys tied to one fund |
+| `create_fund` | manage | Starts a fund over a part of your USDC. Its rules then write orders by themselves, each waits for your signature. Not for keys tied to one fund |
 | `change_rules` | manage | Changes rules, can only tighten limits |
 | `pause_fund` | manage | Stops the rules and takes back unsigned purchases. Only the owner can resume |
-| `my_stocks` | propose | The tokenized stocks, USDC and ETH in your wallet |
+| `my_stocks` | propose | The tokenized stocks, USDC and ETH in your wallet. Not for keys tied to one fund |
 | `my_orders` | propose | Your orders and their state |
 | `propose_order` | propose | Writes an order that waits for your signature, for the wallet or for a fund |
 | `withdraw_order` | propose | Takes back an unsigned order, or suggests cancelling an open one |
@@ -60,7 +60,7 @@ Each key gets 120 requests, 20 changes and 15 token quotes a minute. You see the
 
 ## Calls and answers
 
-The public tools need no key on your own computer. Start the server and try them with `curl`.
+The public tools need no key on your own computer. Start the server and try them with `curl`. The commands are for bash or zsh. On Windows use Git Bash.
 
 ### List the tools
 
@@ -183,4 +183,14 @@ The key is read from `MEROVANT_KEY` or typed hidden. Over HTTP it is `POST /api/
 
 ## Try it from code
 
-[`examples/agent.mjs`](../examples/agent.mjs) checks a price, writes an order and takes it back. Nothing is signed.
+[`examples/agent.mjs`](../examples/agent.mjs) checks a price, writes an order and takes it back. Nothing is signed. Start the server, create a key with the Orders permission on the MCP page, then run:
+
+```sh
+MCP_KEY=mrv_... node examples/agent.mjs                      # bash or zsh
+```
+
+```powershell
+$env:MCP_KEY = Read-Host "Agent key"; node examples/agent.mjs
+```
+
+The server writes the order only if real orders are on (`TOKEN_TRADING`) and the wallet of the key holds enough USDC. Otherwise the answer to `propose_order` says why it was refused, and the rest still works.

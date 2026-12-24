@@ -1,8 +1,8 @@
 // The Trade form: a live quote for the tokenized stock and an order the person signs in their own wallet (orders.js).
 const tokenDesk={info:null,quote:null,timer:0,ticket:0,amount:{buy:'100',sell:'1'},busy:false,kind:'market',limit:{},days:7}
 const mayBuy=()=>!!tokenDesk.info?.trading&&tokenDesk.info.access.rule!=='closed'
-const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
-const units=n=>n.toLocaleString('en-US',{maximumSignificantDigits:n<1?5:7})
+const usd=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const units=n=>Number(n).toLocaleString('en-US',{maximumSignificantDigits:n<1?5:7})
 const clock=t=>new Date(t).toISOString().slice(11,16)+' UTC'
 async function tokenCall(action,body){
  const r=await fetch('/api/v1/tokens/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json().catch(()=>({}))
@@ -19,8 +19,8 @@ function priceRuler(q){
 }
 function quoteCard(q){
  const row=(k,v,note='')=>`<div class="line"><span>${k}${note?`<small>${note}</small>`:''}</span><span>${v}</span></div>`,buy=q.side==='buy'
- const per=q.sharesPerToken?`1 ${q.token} = ${q.sharesPerToken} ${q.sharesPerToken===1?'share':'shares'}`:'Shares per token not known yet'
- return `<div class="youGet"><small>You receive about</small><strong>${units(q.get.amount)} <i>${q.get.unit}</i></strong></div>
+ const per=q.sharesPerToken?`1 ${esc(q.token)} = ${Number(q.sharesPerToken)} ${q.sharesPerToken===1?'share':'shares'}`:'Shares per token not known yet'
+ return `<div class="youGet"><small>You receive about</small><strong>${units(q.get.amount)} <i>${esc(q.get.unit)}</i></strong></div>
  ${q.lossPct===null?'':priceRuler(q)}
  ${q.stock?row('Share on the exchange',usd(q.stock.priceUsd),clock(q.stock.at)):''}
  ${q.fair?row('Fair token price',usd(q.fair.priceUsd),q.fair.basis==='issuer'?'posted by Ondo '+clock(q.fair.at):q.fair.basis==='estimate'?'an estimate':per):''}
@@ -29,7 +29,7 @@ function quoteCard(q){
  ${q.lossPct===null?'':row('Difference for you',`<b class="${q.lossPct>1?'down':'up'}">${q.lossPct>0?'−':'+'}${Math.abs(q.lossPct).toFixed(2)}%</b>`)}
  ${row('Network fee',q.via==='cow'?'in the price':q.gasUsd===null?'—':'about '+usd(q.gasUsd))}
  ${q.late?`<p class="tokenNote warn">Many quotes are being asked right now. This one is from ${new Date(q.at).toISOString().slice(11,19)} UTC and updates by itself.</p>`:''}
- <p class="tokenNote ${q.verdict}">${q.note}</p>`
+ <p class="tokenNote ${esc(q.verdict)}">${esc(q.note)}</p>`
 }
 function stopTokenQuotes(){clearTimeout(tokenDesk.timer);tokenDesk.ticket++}
 function ticket(){
@@ -48,14 +48,14 @@ function ticket(){
  box.innerHTML=`${head}
  <div class="switch sides"><button aria-pressed="${buy}" onclick="side='buy';ticket()">Buy</button><button aria-pressed="${!buy}" onclick="side='sell';ticket()">Sell</button></div>
  <label for="units">You ${buy?'pay':'sell'}</label>
- <div class="quantity"><input type="text" inputmode="decimal" autocomplete="off" id="units" value="${tokenDesk.amount[side]}">${unit}</div>
+ <div class="quantity"><input type="text" inputmode="decimal" autocomplete="off" id="units" value="${esc(tokenDesk.amount[side])}">${unit}</div>
  ${mayBuy()?`<div class="switch kinds" role="group" aria-label="Order type"><button aria-pressed="${!limited}" onclick="tokenDesk.kind='market';ticket()">Now</button><button aria-pressed="${limited}" onclick="tokenDesk.kind='limit';ticket()">At my price</button></div>`:''}
- ${limited?`<div class="limitRow"><label for="limitPrice"><span>${buy?'Pay at most':'Get at least'}, USD per token</span><input id="limitPrice" type="text" inputmode="decimal" autocomplete="off" value="${tokenDesk.limit[s+side]||''}"></label><label for="limitDays"><span>Wait for</span><select id="limitDays">${[[1,'1 day'],[7,'7 days'],[30,'30 days']].map(([n,l])=>`<option value="${n}" ${n===tokenDesk.days?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
+ ${limited?`<div class="limitRow"><label for="limitPrice"><span>${buy?'Pay at most':'Get at least'}, USD per token</span><input id="limitPrice" type="text" inputmode="decimal" autocomplete="off" value="${esc(tokenDesk.limit[s+side]||'')}"></label><label for="limitDays"><span>Wait for</span><select id="limitDays">${[[1,'1 day'],[7,'7 days'],[30,'30 days']].map(([n,l])=>`<option value="${n}" ${n===tokenDesk.days?'selected':''}>${l}</option>`).join('')}</select></label></div>`:''}
  <div id="estimate" aria-busy="true"></div>
  <div class="tokenActions">${mayBuy()||!user.address?`<button id="swapNow" class="solid" disabled>${user.address?(limited?'Place order':buy?'Buy':'Sell')+' with your wallet':'Connect wallet to '+(buy?'buy':'sell')}</button>`:''}</div>
  ${closed?`<p class="tokenNote stop">${esc(tokenDesk.info.access.why)}. You can still read live prices here.</p>`:!tokenDesk.info.trading?`<p class="tokenNote warn">${user.address?'Real orders are not open to this wallet yet. The price above is live.':'Real orders are not open to everyone yet. Connect your wallet to see if yours can place them.'}</p>`:''}
  <div id="feedback" role="status"></div>
- <p class="credit">${s}on is a token by Ondo that follows the share. It is not the share: no vote, no broker account. <a target="_blank" rel="noopener" href="https://etherscan.io/token/${token.address}">Contract ↗</a> · <a href="#docs">How the quote works ↗</a></p>`
+ <p class="credit">${s}on is a token by Ondo that follows the share. It is not the share: no vote, no broker account. <a target="_blank" rel="noopener" href="https://etherscan.io/token/${esc(token.address)}">Contract ↗</a> · <a href="#docs">How the quote works ↗</a></p>`
  const input=$('units'),card=$('estimate'),say=t=>{if(input.isConnected)$('feedback').textContent=t}
  const valid=()=>/^\d{1,7}(\.\d{1,6})?$/.test(input.value)&&Number(input.value)>0
  const ask=()=>({symbol:s,side,amount:input.value})

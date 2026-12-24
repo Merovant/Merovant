@@ -152,6 +152,7 @@ test('named wallets only: everyone else reads prices and sees no way to buy',asy
  assert.equal((await other.as('desk/prepare',market)).status,403);assert.equal((await other.as('desk')).json.trading,false);assert.equal((await me.as('desk')).json.trading,true)
  const idea={symbol:'NVDA',side:'buy',amount:50,reason:'A small first position.',requestId:'idea-0003'},theirs=await other.agent(['propose']),mine=await me.agent(['propose'])
  assert.match((await theirs('propose_order',idea)).data.error,/not open to this wallet/);assert.equal((await theirs('my_orders')).data.ordersOn,false);assert.equal((await mine('propose_order',idea)).data.status,'proposed')
+ const start=(await theirs('start_here')).data;assert.equal(start.orders.switchedOn,false);assert.match(start.orders.how,/not open to this wallet/);assert.ok(!start.nextSteps.some(x=>/propose_order|create_fund/.test(JSON.stringify(x))),'no step that would only be refused')
  p=(await me.as('desk/prepare',limit)).json;const q=(await me.as('desk/prepare',limit)).json
  assert.equal((await me.as('desk/sign',{id:p.id,signature:await sign(me.wallet,p.sign)})).json.status,'open')
  only.delete(me.owner)

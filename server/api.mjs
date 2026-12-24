@@ -10,7 +10,7 @@ export const MAX_FUNDS=10
 // Every window of one bucket has the same length, so the map stays in order of expiry and the old entries are always in front.
 export function bucket(max,windowMs,now=Date.now){
  const hits=new Map()
- return key=>{
+ return (key,cost=1)=>{
   const t=now()
   for(const [k,v] of hits){if(v.until>t)break;hits.delete(k)}
   let h=hits.get(key)
@@ -19,8 +19,14 @@ export function bucket(max,windowMs,now=Date.now){
    if(hits.size>=MAX_HITS)hits.delete(hits.keys().next().value)
    hits.set(key,h={n:0,until:t+windowMs})
   }
-  return ++h.n<=max
+  return (h.n+=cost)<=max
  }
+}
+// Token prices come from pools that allow 12 requests per 10 seconds for everyone together. The site and MCP share this count.
+// One visitor, or one owner with any number of agent keys, gets 6. One address that mixes them gets 8.
+export function poolShare(now=Date.now){
+ const each=bucket(6,10000,now),address=bucket(8,10000,now)
+ return (ip,owner)=>each(owner||ip)&&address(ip)
 }
 // The key for limits by address. One person with IPv6 has a whole /64 to pick addresses from, so all of it counts as one visitor.
 export function ipKey(ip){
@@ -95,8 +101,9 @@ export function fundsApi({store,desk,runner,identify,publicUrl=async()=>null,now
  })
  api.post('/funds',async(req,res)=>{
   const who=person(req),d=parse(NewFund,req.body),budget=Math.round(d.budgetUsd*100)
-  await desk.canFund(who.owner,budget)
+  const fits=await desk.canFund(who.owner,budget)
   if(store.count(who.owner)>=MAX_FUNDS)fail(409,'You already run '+MAX_FUNDS+' funds. Close one first')
+  fits()
   const f=store.create({owner:who.owner,name:d.name,budget,config:d.config,now:now()})
   res.status(201).json({id:f.id})
   runner.tick()

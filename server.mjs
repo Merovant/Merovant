@@ -12,7 +12,7 @@ import {candleData} from './candles.mjs'
 import {patient} from './server/feed.mjs'
 import {openStore,Conflict} from './server/store.mjs'
 import {createRunner} from './server/runner.mjs'
-import {fundsApi,bucket,ipKey} from './server/api.mjs'
+import {fundsApi,bucket,poolShare,ipKey} from './server/api.mjs'
 import {TOKENS} from './server/tokens.mjs'
 import {digest} from './server/config.mjs'
 import {mcpHandler} from './server/mcp.mjs'
@@ -36,8 +36,8 @@ const CSP=["default-src 'none'","script-src 'self'","script-src-attr 'unsafe-inl
 // Dependencies are arguments so that tests can supply their own clock, prices and database.
 export function createApp({port=48163,file=here('./data/merovant.db'),quotes=patient(markets),bars=candleData,wall=createWall(),swap=createSwap(),only=null,chat:settings={},now=Date.now,log=console,publicOrigin='',maxPending=10_000}={}){
 // publicOrigin is the site's own https address when it runs on a server behind the shared proxy.
-const app=express(),origin=publicOrigin||'http://127.0.0.1:'+port,host=new URL(origin).host,hosted=!!publicOrigin
-if(hosted&&new URL(origin).origin!==origin||hosted&&!origin.startsWith('https://'))throw Error('PUBLIC_ORIGIN must look like https://example.com')
+const app=express(),origin=publicOrigin||'http://127.0.0.1:'+port,host=URL.parse(origin)?.host,hosted=!!publicOrigin
+if(hosted&&(URL.parse(origin)?.origin!==origin||!origin.startsWith('https://')))throw Error('PUBLIC_ORIGIN must look like https://example.com')
 app.disable('x-powered-by')
 // The proxy replaces X-Forwarded-For with the one real visitor address.
 if(hosted)app.set('trust proxy',1)
@@ -80,7 +80,7 @@ app.get('/api/bars/:symbol',async(req,res)=>{
 const cookieOf=req=>req.headers.cookie?.match(/(?:^|; )vesper=([a-f0-9]+)/)?.[1]
 // Only wallets sign in. A session without an address is left over from an older version and counts for nothing.
 const identify=req=>{const s=store.session(cookieOf(req),now());return s?.address?s:undefined}
-const mcp=mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,identify,site:origin,now,log})
+const share=poolShare(now),mcp=mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,identify,site:origin,share,now,log})
 app.post('/mcp',mcp)
 // A person who opens the address in a browser gets the page that explains it. A client that asks for a stream learns there is none.
 app.all('/mcp',(req,res)=>['GET','HEAD'].includes(req.method)&&/text\/html/.test(req.headers.accept||'')?res.redirect(302,'/#mcp'):res.set('Allow','POST').sendStatus(405))
@@ -100,9 +100,8 @@ app.get('/api/v1/chat',chat.status)
 app.post('/api/v1/chat',(req,res,next)=>req.headers.authorization===undefined&&req.headers.origin!==origin?res.sendStatus(403):next(),chat.talk)
 app.use(['/api'],(req,res,next)=>req.method==='POST'&&(req.headers.origin!==origin||!req.is('json')||!req.body)?res.sendStatus(403):next())
 // Tokenized stocks. Quotes are open to everyone.
-const quotesPerMinute=bucket(30,60000,now),quoteBurst=bucket(6,10000,now)
-// The pools allow 12 requests per 10 seconds for everyone together, so one visitor gets half of that at most.
-const mayQuote=ip=>quoteBurst(ip)&&quotesPerMinute(ip)
+const quotesPerMinute=bucket(30,60000,now)
+const mayQuote=ip=>share(ip)&&quotesPerMinute(ip)
 // Cloudflare names the visitor's country. Without the proxy there is none.
 const countryOf=req=>hosted?req.headers['cf-ipcountry']||null:null
 app.get('/api/v1/tokens',(req,res)=>res.set('Cache-Control','no-store').json({...swap.list(),trading:desk.trades(identify(req)?.address?.toLowerCase()),access:access(countryOf(req),hosted)}))
@@ -191,9 +190,11 @@ const look=async()=>{radar.tick();try{if(watches.due())watches.check(await quote
 return {app,store,runner,desk,radar,watches,sweep,look,origin,pulse}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const port=Number(process.env.PORT)||48163
+ const port=Number(process.env.PORT?.trim()||48163)
+ if(!Number.isInteger(port)||port<1||port>65535){console.error('PORT must be a number from 1 to 65535');process.exit(1)}
  const file=process.env.DB_FILE||here('./data/merovant.db')
- const {on,only,wrong}=traders(process.env.TOKEN_TRADING),swap=createSwap({trading:on,kyberKey:process.env.KYBER_KEY||'',...(process.env.ETH_RPC?{rpcs:process.env.ETH_RPC.split(',').map(s=>s.trim()).filter(Boolean)}:{})})
+ const rpcs=(process.env.ETH_RPC||'').split(',').map(s=>s.trim()).filter(Boolean)
+ const {on,only,wrong}=traders(process.env.TOKEN_TRADING),swap=createSwap({trading:on,kyberKey:process.env.KYBER_KEY||'',...(rpcs.length?{rpcs}:{})})
  const talk=chatSettings()
  const {app,store,runner,desk,sweep,look,origin,pulse}=createApp({port,file,publicOrigin:process.env.PUBLIC_ORIGIN,swap,only,chat:talk})
  swap.warm()

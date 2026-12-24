@@ -67,7 +67,7 @@ test('keys are personal, limited, and stop when revoked or expired',async t=>{
  // A key for one fund writes for that fund only.
  assert.match((await a.use('propose_order',{...order(one),fund:undefined})).data.error,/one fund only/);assert.ok((await a.use('propose_order',order(two))).bad)
  assert.ok((await a.use('propose_order',order(one))).data.order)
- assert.ok(!(await a.names()).includes('create_fund'))
+ assert.ok(!(await a.names()).includes('create_fund'));assert.ok(!(await a.names()).includes('my_stocks'),'a key for one fund does not see the wallet')
  assert.ok(!(await r.names()).includes('propose_order'));assert.equal((await r.use('my_funds')).data.funds.length,2)
  assert.equal((await other.call('keys',{name:'Thief',scopes:['read'],fund:one,days:30})).status,404)
  assert.equal((await p.call('keys',{name:'Old',scopes:['trade'],fund:null,days:30})).status,400,'the old permission is gone')
@@ -85,6 +85,10 @@ test('an agent writes orders inside the limits, the owner fills them, and every 
  assert.equal((await a.use('propose_order',first)).data.order,done.order,'a repeated request is the same order')
  assert.match((await a.use('propose_order',{...first,amount:60})).data.error,/already used/)
  assert.match((await a.use('propose_order',order(id))).data.refused,/already waits/)
+ // Signed, but not filled: nobody is asked to sign again.
+ const row=s.store.order(done.order);s.store._db.prepare("UPDATE orders SET status='open' WHERE id=?").run(row.id)
+ f=(await a.use('get_fund',{fund:id})).data;assert.deepEqual([f.ordersWaiting,f.ordersOpen],[0,1]);assert.match((await a.use('propose_order',order(id))).data.refused,/signed and not finished/)
+ s.store._db.prepare("UPDATE orders SET status='proposed' WHERE id=?").run(row.id)
  filled(s,done.order);f=(await a.use('get_fund',{fund:id})).data
  assert.equal(f.cashUsd,950);assert.deepEqual([f.positions[0].token,f.positions[0].tokens],['NVDAon',.5])
  const big=(await a.use('propose_order',order(id,{amount:900}))).data;assert.equal(big.trimmed,true);assert.match(big.amount,/^100\.00 USDC/);filled(s,big.order)
@@ -99,6 +103,20 @@ test('an agent writes orders inside the limits, the owner fills them, and every 
  assert.equal((await a.use('verify_receipts',{fund:id})).data.ok,true)
  const plain=await p.fund(templates[0].config);assert.match((await a.use('propose_order',order(plain))).data.error,/does not let an AI agent/)
  s.swap.trading=false;assert.match((await a.use('propose_order',order(id))).data.error,/not open to this wallet/)
+})
+test('an order nobody could sign is refused when it is written',async t=>{
+ const s=await boot(t,48988),p=await s.person(),a=await s.agent((await p.key(['propose'])).token),loose=more=>a.use('propose_order',{...order(undefined),fund:undefined,...more})
+ assert.match((await loose({amount:9999999})).data.error,/wallet holds/i);assert.match((await loose({side:'sell',amount:500000})).data.error,/wallet holds/i)
+ assert.match((await loose({limitPriceUsd:100000})).data.error,/worse than the fair price/);assert.match((await loose({side:'sell',amount:1,limitPriceUsd:1})).data.error,/worse than the fair price/)
+ assert.equal((await a.use('my_orders')).data.orders.length,0,'none of them took a place')
+ assert.equal((await loose({limitPriceUsd:90})).data.status,'proposed')
+})
+test('funds opened at the same moment share one wallet, and packed calls count one by one',async t=>{
+ const s=await boot(t,48989),p=await s.person(),k=await p.key(['manage','propose']),a=await s.agent(k.token)
+ const made=await Promise.all([1,2,3,4].map(i=>a.use('create_fund',{name:'Fund '+i,budgetUsd:6000,rules:herald.rules,requestId:'at-once-000'+i})))
+ assert.equal(made.filter(x=>x.data.id).length,1,JSON.stringify(made.map(x=>x.data)));assert.match(made.find(x=>x.data.id).data.page,/#fund\/[a-f0-9]+$/);assert.match(made.find(x=>x.bad).data.error,/other funds/)
+ const pack=n=>fetch(s.origin+'/mcp',{method:'POST',headers:{authorization:'Bearer '+k.token,'content-type':'application/json',accept:'application/json, text/event-stream'},body:JSON.stringify(Array.from({length:n},(_,id)=>({jsonrpc:'2.0',id,method:'tools/call',params:{name:'my_access',arguments:{}}})))})
+ assert.equal((await pack(60)).status,200);assert.equal((await pack(80)).status,429)
 })
 test('a fall past the drawdown limit pauses the fund, and the agent cannot restart it',async t=>{
  const s=await boot(t,48984),p=await s.person(),id=await p.fund({rules:[{kind:'agent',symbols:['NVDA']}],limits:{...herald.limits,maxTradeUsd:900,maxWeightPct:100,maxDrawdownPct:10}}),a=await s.agent((await p.key(['manage','propose'])).token)

@@ -1,0 +1,14 @@
+node_modules
+data
+.git
+.github
+docs
+test
+*.md
+backups
+design
+editorial
+vesper-artifact
+**/.env*
+**/*.db
+**/*.db-*

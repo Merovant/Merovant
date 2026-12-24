@@ -6,7 +6,7 @@ Orders are about real money. They go to [CoW Protocol](https://docs.cow.fi/) on 
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) [![Live proof](../../actions/workflows/live.yml/badge.svg)](../../actions/workflows/live.yml) [![CodeQL](../../actions/workflows/codeql.yml/badge.svg)](../../actions/workflows/codeql.yml)
 
-[Open merovant.sbs](https://merovant.sbs) · [Proof that it works](docs/PROOF.md) · [Run it yourself](#run-it-yourself) · [MCP guide](docs/MCP.md) · [Tokens and orders](docs/QUOTES.md) · [Security](SECURITY.md) · [Architecture](docs/ARCHITECTURE.md)
+[Open merovant.sbs](https://merovant.sbs) · [Proof that it works](docs/PROOF.md) · [Run it yourself](#run-it-yourself) · [MCP guide](docs/MCP.md) · [Tokens and orders](docs/QUOTES.md) · [Security](SECURITY.md) · [Architecture](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md)
 
 ## How it fits together
 
@@ -28,7 +28,7 @@ Your agent does the thinking, and the server checks and records. If you have no 
 |---|---|---|
 | [`mcp.mjs`](server/mcp.mjs) | Tools for agents, permissions, call journal | Your AI client, `POST /mcp` |
 | [`api.mjs`](server/api.mjs) | Funds and keys for the site | The browser, `/api/v1` |
-| [`chat.mjs`](server/chat.mjs) | Optional chat with Claude over the tools of `mcp.mjs` | The MCP page, `merovant chat` |
+| [`chat.mjs`](server/chat.mjs) | Optional chat with Claude over the tools of `mcp.mjs` | The MCP page, `node cli/merovant.mjs chat` |
 | [`runner.mjs`](server/runner.mjs) | Wakes funds once a minute, takes agent orders for a fund | A timer, `mcp.mjs` |
 | [`engine.mjs`](server/engine.mjs) | Decides what a rule wants, and holds the limits | `runner.mjs` |
 | [`desk.mjs`](server/desk.mjs) | Orders from proposal to fill | `mcp.mjs`, `runner.mjs`, Trade and Portfolio |
@@ -83,8 +83,8 @@ node examples/verify-chain.mjs data/merovant.db FUND_ID
 
 | | | Check it |
 |---|---|---|
-| Tests | 157, all passing | `npm test` |
-| Server code covered by tests | 98% of lines, 91% of branches | `npm run coverage` |
+| Tests | 244, all passing | `npm test` |
+| Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | Known vulnerabilities in dependencies | 0 on 24 December 2026 | `npm audit --omit=dev` |
 | Direct dependencies | 5: Express, ethers, MCP SDK, Zod, Claude SDK | [`package.json`](package.json) |
 | Server code | about 2,400 lines, no build step | [`server/`](server) |
@@ -98,14 +98,16 @@ node examples/verify-chain.mjs data/merovant.db FUND_ID
 
 ## Run it yourself
 
-You need [Node.js 24](https://nodejs.org/) or newer.
+You need [Node.js 24](https://nodejs.org/) or newer and [Git](https://git-scm.com/).
 
 ```sh
+git clone https://github.com/Merovant/Merovant.git
+cd Merovant
 npm ci --ignore-scripts
 npm start
 ```
 
-Open http://127.0.0.1:48163. The first start downloads recent quotes from Yahoo Finance. On Windows you can double-click `Start.cmd` instead.
+Open http://127.0.0.1:48163. Type the number, not `localhost`: the server answers only to this exact address. The first start downloads recent quotes from Yahoo Finance. Without a connection it starts anyway, shows no saved quotes and tries again on the next start. On Windows you can double-click `Start.cmd` instead. It still needs Node.js.
 
 Prices work at once. Orders stay off until you set `TOKEN_TRADING`. Read [who may hold these tokens](docs/QUOTES.md#before-you-switch-real-orders-on) first, and start with your own wallet only. To put it on your own domain, read [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
 
@@ -121,7 +123,7 @@ Prices work at once. Orders stay off until you set `TOKEN_TRADING`. Read [who ma
 3. Give it the [skill](public/skill/merovant/SKILL.md), a short handbook on limits, refusals and when to ask you first.
 4. Say: *Use Merovant. Start with start_here and tell me what you can do.*
 
-The folder [`cli/`](cli) holds a small command-line package that writes these settings for Claude Code, Cursor, VS Code and Codex, and shows quotes in the terminal: `node cli/merovant.mjs --help`.
+The folder [`cli/`](cli) holds a small command-line package that writes these settings for Claude Code, Cursor, VS Code and Codex, and shows quotes in the terminal: `node cli/merovant.mjs --help`. It is not published on npm yet, so run it from your clone.
 
 An agent can write orders for a fund only if its owner added the rule "Let your AI agent write orders". Settings for other clients are on the MCP page and in [docs/MCP.md](docs/MCP.md).
 
