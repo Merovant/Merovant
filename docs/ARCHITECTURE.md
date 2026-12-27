@@ -14,6 +14,8 @@ One Node.js process serves the site, the API and the MCP server. The data is in 
 | `server/chat.mjs` | The optional chat with Claude. It calls the tools of `mcp.mjs` inside the process, with the rights of the person or of their key |
 | `server/swap.mjs`, `server/tokens.mjs` | Token quotes and fair prices. See [QUOTES.md](QUOTES.md) |
 | `server/desk.mjs`, `server/cow.mjs` | Orders that the owner signs, and CoW Protocol |
+| `server/lab.mjs`, `server/mrvt.mjs` | MCP tools for studying stocks, for developers and about the project's own token. They only read |
+| `server/ledger.mjs`, `public/hearth.js` | Trades, burns and holders of the project's token, counted from chain events and kept in memory. Totals only, no wallet is named |
 | `server/coin.mjs`, `public/coin.js` | The project's own token on Robinhood Chain. The server only reads the chain and quotes, the browser builds the transaction, the wallet sends it |
 | `server/feed.mjs`, `markets.mjs`, `candles.mjs`, `server/wall.mjs` | Quotes from Yahoo Finance and the market page |
 | `public/` | The site and the agent skill |

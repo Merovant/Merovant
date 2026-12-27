@@ -81,7 +81,7 @@ app.get('/api/bars/:symbol',async(req,res)=>{
 const cookieOf=req=>req.headers.cookie?.match(/(?:^|; )vesper=([a-f0-9]+)/)?.[1]
 // Only wallets sign in. A session without an address is left over from an older version and counts for nothing.
 const identify=req=>{const s=store.session(cookieOf(req),now());return s?.address?s:undefined}
-const share=poolShare(now),mcp=mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,identify,site:origin,share,now,log})
+const share=poolShare(now),mcp=mcpHandler({store,quotes,wall,swap,coin,desk,radar,watches,runner,identify,site:origin,share,now,log})
 app.post('/mcp',mcp)
 // A person who opens the address in a browser gets the page that explains it. A client that asks for a stream learns there is none.
 app.all('/mcp',(req,res)=>['GET','HEAD'].includes(req.method)&&/text\/html/.test(req.headers.accept||'')?res.redirect(302,'/#mcp'):res.set('Allow','POST').sendStatus(405))
@@ -122,6 +122,12 @@ app.get('/api/v1/coin',async(req,res)=>{
  res.set('Cache-Control','no-store')
  if(!coinLooks(ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
  try{res.json({...await coin.state(),access:coinAccess(countryOf(req),hosted)})}catch(e){sorry(res,e)}
+})
+// Trades, burns and holders, counted from the events of the chain. Totals only, no wallet is named.
+app.get('/api/v1/coin/ledger',(req,res)=>{
+ res.set('Cache-Control','no-store')
+ if(!coinLooks(ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
+ res.json(coin.ledger())
 })
 app.post('/api/v1/coin/quote',async(req,res)=>{
  res.set('Cache-Control','no-store')
@@ -214,6 +220,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  // The contract address of the project's token. Empty until the launch: the page then shows the curve with its buttons off.
  const coin=createCoin({address:process.env.COIN_ADDRESS?.trim()||'',...(process.env.COIN_RPC?.trim()?{rpcs:process.env.COIN_RPC.split(',').map(s=>s.trim()).filter(Boolean)}:{})})
  const talk=chatSettings()
+ coin.warm()
  const {app,store,runner,desk,sweep,look,origin,pulse}=createApp({port,file,publicOrigin:process.env.PUBLIC_ORIGIN,swap,coin,only,chat:talk})
  swap.warm()
  const backups=createBackups({store,dir:join(dirname(file),'backups')})

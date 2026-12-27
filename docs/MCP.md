@@ -31,6 +31,25 @@ You connect a wallet and create a key on the MCP page. It lasts 7, 30 or 90 days
 | `token_quote` | | A tokenized stock on Ethereum: price now, fair price, public pools, verdict, and all of it in one sentence. Cannot buy |
 | `compare_tokens` | | 2 to 4 tokens for the same amount, closest to the fair price first |
 | `token_radar` | | All 39 tokens by distance from their fair price, from memory: one is measured each minute |
+| `price_by_size` | | One token at 2 to 5 order sizes, and the largest one still close to the fair price |
+| `round_trip` | | What comes back if you buy a token and sell it straight away. Two quotes, not a trade |
+| `tradable_now` | | Tokens that recently cost close to their fair price, from the radar's memory |
+| `suggest_limit` | | A limit price from the percent you accept |
+| `basket_quote` | | The cost of a mix of 2 to 5 tokens |
+| `stock_stats` | | The past month of a stock: change, usual day, deepest fall |
+| `moves_together` | | How closely 2 to 8 stocks moved together over the past month |
+| `check_basket` | | How a mix of stocks did over the past month |
+| `sector_view` | | Six sectors over the day, week and month |
+| `market_calendar` | | Trading days, short days and holidays ahead |
+| `token_contract` | | Contract addresses of the stock tokens |
+| `preview_order` | | The twelve lines of an order, each explained. Cannot be signed |
+| `check_rules` | | Checks the rules of a fund without starting one |
+| `check_mrvt` | | The official address of MRVT, the project's own token, or whether another address is it |
+| `mrvt_ledger` | | MRVT burned, in the pool and in wallets, holders, trades and volume |
+| `mrvt_activity` | | The latest MRVT trades and burns |
+| `mrvt_curve` | | The MRVT price at a given share bought. Arithmetic, not a forecast |
+| `mrvt_sell_quote` | | What selling MRVT would return in ETH |
+| `check_burn` | | Whether a transaction really burned MRVT |
 | `trading_day` | | Every stock on one day of the past month |
 | `fund_rules` | | How rules and limits work, templates |
 | `my_access` | | The permissions of this key |
@@ -52,7 +71,7 @@ You connect a wallet and create a key on the MCP page. It lasts 7, 30 or 90 days
 
 How orders work is in [QUOTES.md](QUOTES.md#from-a-quote-to-an-order). Watches are not offered to keys tied to one fund.
 
-The prompts `start` and `design_fund` are for everyone. With a key come `review_fund` and `morning` (read) and `review_stocks` (propose). There is one resource, `merovant://skill`.
+The prompts `start`, `design_fund`, `before_i_buy` and `test_a_mix` are for everyone. With a key come `review_fund` and `morning` (read) and `review_stocks` (propose). There is one resource, `merovant://skill`.
 
 Each key gets 120 requests, 20 changes and 15 token quotes a minute. You see the last 40 calls of your agents on the MCP page. The journal is kept for 30 days.
 

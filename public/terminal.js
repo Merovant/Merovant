@@ -134,6 +134,39 @@ const COMMANDS={
   if(a.length<2||a.length>4)throw new Hint('Add 2 to 4 tickers.','compare NVDA TSLA KO')
   return {symbols:a.map(x=>tickerOf(x.replace(/,$/,''))),amountUsdc:100}
  },show:d=>[head('Buying for '+d.amountUsdc+' USDC each'),table([['Token'],['Your price',1],['Fair',1],['Against fair',1]],d.tokens.map(r=>[el('b','',r.token||r.symbol),r.error||dollars(r.priceUsd),dollars(r.fairUsd),r.lossPct===null||r.lossPct===undefined?'—':(r.lossPct>0?'−':'+')+Math.abs(r.lossPct).toFixed(2)+'%'])),...d.tokens.filter(r=>r.verdict==='stop').map(r=>el('div','tNo',r.symbol+' · '+r.note)),soft('Prices from public exchanges on Ethereum. Reading only.')]},
+ sizes:{group:'Market',about:'One token at four order sizes: where the price breaks',eg:'sizes NVDA',tool:'price_by_size',args(a){
+  if(a.length!==1)throw new Hint('Add one ticker.','sizes NVDA')
+  return {symbol:tickerOf(a[0]),amountsUsdc:[25,100,500,2000]}
+ },show:d=>[head(d.token+' by order size'),line(d.summary),table([['You spend',1],['Price',1,1],['Worth at fair',1],['Against fair',1]],d.sizes.map(r=>[dollars(r.usdc),r.error||dollars(r.priceUsd),r.error?'':dollars(r.worthUsd),r.lossPct===null||r.lossPct===undefined?'—':(r.lossPct>0?'−':'+')+Math.abs(r.lossPct).toFixed(2)+'%'])),soft(d.note)]},
+ trip:{group:'Market',about:'Buy a token and sell it straight back: what you would lose',eg:'trip NVDA 100',tool:'round_trip',args(a){
+  if(!a.length||a.length>2)throw new Hint('Add a ticker and how many USDC to spend.','trip NVDA 100')
+  const amount=a[1]===undefined?100:Number(a[1])
+  if(!(amount>=1))throw new Hint('The amount is a number from 1.','trip NVDA 100')
+  return {symbol:tickerOf(a[0]),amountUsdc:amount}
+ },show:d=>[head(d.token+', there and back'),line(d.summary),...(d.returnsUsdc===null?[]:[facts([['You pay',dollars(d.paysUsdc)],['You get back',dollars(d.returnsUsdc)],['Lost on the way',dollars(d.lostUsdc)+' ('+d.lostPct+'%)']])]),soft(d.note)]},
+ mrvt:{group:'Market',about:'The official MRVT address, or check one you were sent',eg:'mrvt',tool:'check_mrvt',args(a){
+  if(a.length>1)throw new Hint('Paste one address, or nothing.','mrvt')
+  return a.length?{address:a[0].slice(0,100)}:{}
+ },show:d=>[el('div',d.isOfficial===false?'tNo':'',d.summary),facts([['Official contract',el('code','',d.official)],['Network',d.network],...(d.live?[['Price',d.live.priceEth.toExponential(3)+' ETH'],['In the pool',d.live.ethInPool.toFixed(3)+' ETH']]:[])]),soft(d.note)]},
+ burned:{group:'Market',about:'MRVT burned, holders and trades',tool:'mrvt_ledger',args:a=>noArgs(a,'burned'),show:d=>[head('MRVT in numbers'),facts([['Burned',Math.floor(d.burned.tokens).toLocaleString('en-US')+' ('+d.burned.pctOfSupply+'%)'],['In the pool',d.supplyPct.pool+'%'],['Holders',String(d.holders)],['Top ten hold',d.topTenPct+'%'],['Trades',d.trades.all+', '+d.trades.volumeEth+' ETH']]),soft(d.note)]},
+ trades:{group:'Market',about:'The latest MRVT trades and burns',tool:'mrvt_activity',args:a=>noArgs(a,'trades'),show:d=>[head('Latest MRVT trades'),table([['What'],['MRVT',1],['ETH',1],['Time, UTC',1,1]],d.latest.map(x=>[el('b','',{buy:'Buy',sell:'Sell',burn:'Burn'}[x.kind]||''),x.tokens.toLocaleString('en-US',{maximumFractionDigits:0}),x.eth===undefined?'—':String(x.eth),x.at.slice(5,16).replace('T',' ')])),soft(d.note)]},
+ deals:{group:'Market',about:'Tokens that cost close to their fair price',tool:'tradable_now',args:a=>noArgs(a,'deals'),show:(d,t)=>[head('Close to fair'),line(d.summary),...(d.tokens.length?[table([['Token'],['Price',1],['Against fair',1],['Measured',1,1]],d.tokens.map(r=>[t.chip('token '+r.symbol+' 100',r.token),dollars(r.priceUsd),Math.abs(r.lossPct).toFixed(2)+'% '+(r.lossPct<0?'below':'above'),r.ageMinutes<1?'now':r.ageMinutes+' min ago']))]:[]),soft(d.note)]},
+ stats:{group:'Market',about:'The past month of a stock in numbers. Up to 12 tickers',eg:'stats NVDA KO',tool:'stock_stats',args(a){
+  if(!a.length||a.length>12)throw new Hint('Add 1 to 12 tickers.','stats NVDA KO')
+  return {symbols:a.map(x=>tickerOf(x.replace(/,$/,'')))}
+ },show:d=>[head('The past month'),table([['Stock'],['Change',1],['Usual day',1,1],['Deepest fall',1],['Worst day',1,1]],d.stocks.map(s=>[el('b','',s.symbol),s.error||change(s.changePct),s.error?'':'±'+s.usualDailyMovePct.toFixed(2)+'%',s.error?'':change(s.deepestFallPct),s.error?'':s.worstDay.date])),soft(d.note)]},
+ alike:{group:'Market',about:'Which stocks move together. 2 to 8 tickers',eg:'alike NVDA AMD KO',tool:'moves_together',args(a){
+  if(a.length<2||a.length>8)throw new Hint('Add 2 to 8 tickers.','alike NVDA AMD KO')
+  return {symbols:a.map(x=>tickerOf(x.replace(/,$/,'')))}
+ },show:d=>[head('Moving together',soft('1 always, 0 no link')),table([['Pair'],['Alike',1]],d.pairs.map(p=>[p.pair.join(' and '),p.alike===null?'—':p.alike.toFixed(2)])),soft(d.note)]},
+ sectors:{group:'Market',about:'Six sectors over the day, week and month',tool:'sector_view',args:a=>noArgs(a,'sectors'),show:d=>[head('Sectors'),table([['Sector'],['Day',1],['Week',1,1],['Month',1]],d.sectors.map(s=>[s.sector,change(s.dayPct),change(s.weekPct),change(s.monthPct)])),soft('Plain averages of the stocks listed here.')]},
+ calendar:{group:'Market',about:'The next trading days, short days and holidays',tool:'market_calendar',args:a=>noArgs(a,'calendar'),show:d=>[head('Trading days',soft('New York time')),line(d.now.note),table([['Day'],['Date'],['Open']],d.tradingDays.map(x=>[x.weekday,x.date,x.opens+' to '+x.closes+(x.shortDay?', short':'')])),...(d.weekdaysClosed.length?[line('Closed: '+d.weekdaysClosed.join(', '))]:[])]},
+ lines:{group:'Learn',about:'The twelve lines you sign when you buy',eg:'lines NVDA 100',tool:'preview_order',args(a){
+  if(!a.length||a.length>2)throw new Hint('Add a ticker and how many USDC to spend.','lines NVDA 100')
+  const amount=a[1]===undefined?100:Number(a[1])
+  if(!(amount>0))throw new Hint('The amount is a number above zero.','lines NVDA 100')
+  return {symbol:tickerOf(a[0]),side:'buy',amount}
+ },show:d=>[head('Twelve lines, one signature'),facts(d.lines.map(l=>[l.field,l.means])),soft(d.note)]},
  radar:{group:'Market',about:'All tokens, furthest from their fair price first. Measured in the background',tool:'token_radar',args(a){
   if(a.length>1||a[0]&&!['furthest','closest'].includes(a[0].toLowerCase()))throw new Hint('Radar takes furthest or closest.','radar','radar closest')
   return {limit:15,order:a[0]?.toLowerCase()||'furthest'}

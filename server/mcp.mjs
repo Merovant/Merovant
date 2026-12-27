@@ -12,9 +12,11 @@ import {STOCKS} from './wall.mjs'
 import {SKILL} from './skill.mjs'
 import {TOKENS} from './tokens.mjs'
 import {HOW} from './watches.mjs'
+import {labTools,LAB_TITLES,LAB_LIVE} from './lab.mjs'
+import {mrvtTools,MRVT_TITLES,MRVT_LIVE} from './mrvt.mjs'
 import {brief as morning} from './story.mjs'
 import {detail,fundView,bucket,poolShare,ipKey,parse,MAX_FUNDS} from './api.mjs'
-export const VERSION='4.0.0'
+export const VERSION='5.0.0'
 export const SCOPES={
  read:'See your funds, their receipts and your price watches',
  manage:'Start funds and change their rules, which then write orders by themselves for your signature. Pause a fund, watch prices',
@@ -22,15 +24,18 @@ export const SCOPES={
 }
 const NEVER=['resume or close a fund','loosen a limit or remove a protective exit','sign, send or cancel an order','hold or move money']
 // Names for people. Clients show them in the tool list and next to a question for permission.
-const TITLES={start_here:'Start here',market_overview:'Market overview',find_stock:'Find a stock',get_quotes:'Stock prices',token_quote:'Token price on Ethereum',compare_tokens:'Compare token prices',token_radar:'Token radar',trading_day:'One trading day',get_fund:'Look at a fund',fund_receipts:'Fund receipts',verify_receipts:'Check the receipt chain',fund_rules:'Rules, limits and templates',my_access:'What this key may do',
+const TITLES={...LAB_TITLES,...MRVT_TITLES,start_here:'Start here',market_overview:'Market overview',find_stock:'Find a stock',get_quotes:'Stock prices',token_quote:'Token price on Ethereum',compare_tokens:'Compare token prices',price_by_size:'Price by order size',round_trip:'Buy and sell straight back',check_mrvt:'Check the MRVT address',token_radar:'Token radar',trading_day:'One trading day',get_fund:'Look at a fund',fund_receipts:'Fund receipts',verify_receipts:'Check the receipt chain',fund_rules:'Rules, limits and templates',my_access:'What this key may do',
  my_funds:'My funds',morning_brief:'Morning brief',my_watches:'My price watches',watch_price:'Watch a stock price',remove_watch:'Remove a price watch',create_fund:'Start a fund',change_rules:'Change fund rules',pause_fund:'Pause a fund',my_stocks:'My tokenized stocks',my_orders:'My orders',propose_order:'Write an order to sign',withdraw_order:'Take back an unsigned order'}
 const ALSO={google:'GOOGL',facebook:'META'} // names people use that the company does not
-const LIVE=new Set(['market_overview','get_quotes','token_quote','compare_tokens','trading_day','my_stocks','propose_order','create_fund']) // these read services outside this server
+const LIVE=new Set([...LAB_LIVE,...MRVT_LIVE,'market_overview','get_quotes','token_quote','compare_tokens','price_by_size','round_trip','check_mrvt','trading_day','my_stocks','propose_order','create_fund']) // these read services outside this server
 const HOURS='Monday to Friday 9:30-16:00 New York'
 const INSTRUCTIONS=`Merovant buys and sells tokenized US stocks on Ethereum from the person's own wallet. Everything here is real money.
 Start with start_here: one call tells you what this key may do, whether the market is open, what waits for a signature and what to do next. Read fund_rules before writing rules.
 The full guide is the resource merovant://skill, read it once if you do not have the Merovant skill.
 Prices: get_quotes is the share on the exchange, token_quote is the token on Ethereum, which is what an order gets. Use find_stock when you know a company but not its ticker.
+Some tokens have very little on offer, so size matters: price_by_size shows where the price breaks, round_trip what it costs to get out again, tradable_now which tokens are close to fair.
+Before a fund: check_basket and moves_together for the mix, check_rules for the rules. Developers: token_contract and preview_order.
+MRVT is the project's own token and not a stock: check_mrvt for its address, mrvt_ledger for burns, holders and trades, check_burn for one burn. Never suggest buying it.
 To buy or sell: token_quote, then propose_order with a short honest reason. The order does nothing until the person signs it in their own wallet on the site. Never say an order is done before my_orders shows it as filled.
 A fund is a set of rules and limits over part of the wallet. Its rules write orders too, and the person signs those as well.
 Limits are enforced by the server. A refusal is an answer, do not look for a way around it. Tell the person instead.
@@ -50,18 +55,21 @@ const round=n=>n===null?null:+n.toFixed(2)
 const brief=v=>({id:v.id,name:v.name,status:v.status,budgetUsd:v.budget/100,valueUsd:v.value===null?null:v.value/100,returnPct:round(v.returnPct),stocks:v.assets,rules:v.kinds,filledOrders:v.trades,lastFilled:iso(v.lastTrade)})
 const tokenOf=s=>Object.hasOwn(TOKENS,s)?{token:s+'on',tokenAddress:getAddress(TOKENS[s])}:{token:null}
 const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),units=n=>+n.toPrecision(5)
+// What the token side of a quote is worth at the fair price.
+const worth=q=>q.fair?round((q.side==='buy'?q.get.amount:q.pay.amount)*q.fair.priceUsd):null
+const NEAR=1 // percent from fair that still counts as close
 // The quote as one sentence, so that no agent has to do the sums and get the direction wrong.
 export function sayQuote(q){
  const buy=q.side==='buy',off=q.lossPct,better=off<0
  return (buy?q.pay.amount+' USDC buys '+units(q.get.amount)+' '+q.token:units(q.pay.amount)+' '+q.token+' sells for '+q.get.amount.toFixed(2)+' USDC')+', '+usd(q.pool.priceUsd)+' per token. '
-  +(q.fair&&off!==null?'Fair price '+usd(q.fair.priceUsd)+', so this is '+(Math.abs(off)<.005?'the same.':Math.abs(off).toFixed(2)+'% '+(better?'better':'worse')+' than fair.'):'No fair price to compare with.')
+  +(q.fair&&off!==null?'Fair price '+usd(q.fair.priceUsd)+', so this is '+(Math.abs(off)<.005?'the same.':Math.abs(off).toFixed(2)+'% '+(better?'better':'worse')+' than fair.')+(buy&&off>=5?' At the fair price that is worth '+usd(worth(q))+'.':''):'No fair price to compare with.')
 }
 // What the two price tools promise to return. Fields may be added, never renamed.
-const QUOTE_SHAPE={realMarket:z.literal(true),canTrade:z.literal(false),summary:z.string(),quote:z.looseObject({symbol:z.string(),side:z.enum(['buy','sell']),token:z.string(),address:z.string(),pay:z.looseObject({amount:z.number(),unit:z.string()}),get:z.looseObject({amount:z.number(),unit:z.string()}),fair:z.looseObject({priceUsd:z.number()}).nullable(),pool:z.looseObject({priceUsd:z.number(),venues:z.array(z.string())}),lossPct:z.number().nullable(),verdict:z.enum(['ok','warn','stop']),note:z.string(),at:z.string(),expires:z.string()})}
+const QUOTE_SHAPE={realMarket:z.literal(true),canTrade:z.literal(false),summary:z.string(),worthUsd:z.number().nullable(),quote:z.looseObject({symbol:z.string(),side:z.enum(['buy','sell']),token:z.string(),address:z.string(),pay:z.looseObject({amount:z.number(),unit:z.string()}),get:z.looseObject({amount:z.number(),unit:z.string()}),fair:z.looseObject({priceUsd:z.number()}).nullable(),pool:z.looseObject({priceUsd:z.number(),venues:z.array(z.string())}),lossPct:z.number().nullable(),verdict:z.enum(['ok','warn','stop']),note:z.string(),at:z.string(),expires:z.string()})}
 const PRICES_SHAPE={source:z.string(),mayBeDelayed:z.boolean(),marketOpen:z.boolean(),quotes:z.array(z.looseObject({symbol:z.string(),name:z.string().optional(),priceUsd:z.number().optional(),dayPct:z.number().nullable().optional(),asOf:z.string().nullable().optional(),error:z.string().optional()}))}
 const receipt=r=>({seq:r.seq,at:iso(r.at),kind:r.kind,by:r.agent?'AI agent '+r.agent:r.kind==='manager'?'owner or limit':'fund rule',...(r.order?{order:r.order}:{}),...(r.kind==='trade'?{side:r.side,symbol:r.symbol,tokens:r.micro/1e6,priceUsd:r.price/100,amountUsd:r.cents/100}:r.kind==='order'?{side:r.side,symbol:r.symbol,amount:r.amount+(r.side==='buy'?' USDC':' '+r.symbol+'on'),aboutUsd:r.cents/100}:{}),reason:r.reason,hash:r.hash.slice(0,16)})
 
-export function mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,identify,site='',share,now=Date.now,log=console}){
+export function mcpHandler({store,quotes,wall,swap,coin,desk,radar,watches,runner,identify,site='',share,now=Date.now,log=console}){
  share??=poolShare(now)
  const visitors=bucket(120,60000,now),keyed=bucket(120,60000,now),writes=bucket(20,60000,now),bad=bucket(30,60000,now),pools=bucket(15,60000,now)
  const reply=(res,status,message,extra={})=>res.status(status).set(extra).json({jsonrpc:'2.0',error:{code:-32000,message},id:null})
@@ -162,6 +170,9 @@ export function mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,ide
   if(can('read'))prompt('morning','Morning brief','What happened and what needs me.',null,()=>'Use Merovant. Call morning_brief and tell me in under eight sentences: when the market trades today, what my funds did and why, which limit is close, and what needs me. Change nothing.')
   prompt('design_fund','Design a fund','Turn an idea into rules and limits.',{goal:clean(3,280).describe('The idea in your own words')},({goal})=>'Help me design a Merovant fund. My idea: '+goal+'\nRead fund_rules, start from the closest template and explain the rules and limits in plain words. It uses real money: every order comes to me for a signature. Create the fund only after I say yes.')
 
+  prompt('before_i_buy','Before I buy','What it really costs to get into a token, and out again.',{stock:clean(1,40).describe('Company or ticker'),usdc:clean(1,12).optional().describe('How much USDC, 100 if empty')},({stock,usdc})=>'Use Merovant. I think about buying the token of: '+stock+', for '+(usdc||'100')+' USDC. Find the ticker, then call token_quote, price_by_size and round_trip. Tell me in under six sentences what I would pay against the fair price, what I would get back if I sold at once, and which size is still reasonable. Do not tell me whether to buy, and write no order.')
+  prompt('test_a_mix','Look at a mix','Whether a mix of stocks is really one bet, and what it costs.',{mix:clean(3,200).describe('Such as half Nvidia, a third Coca-Cola, the rest cash')},({mix})=>'Use Merovant. My mix: '+mix+'\nTurn it into tickers and percent and show me that first. Then call check_basket, moves_together and basket_quote. Tell me how it moved over the past month, which parts move together and what is lost on the way in. Past prices are not a forecast. Change nothing.')
+
   // ---- Market: no key needed
   tool('market_overview','US market at a glance: is trading open now, indexes, risers and fallers, sectors, and all 40 listed stocks with price and day change.',{},async()=>{
    const w=await wall(),s=w.summary
@@ -188,19 +199,61 @@ export function mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,ide
   tool('token_quote','What a tokenized stock (NVDAon, TSLAon and others by Ondo, on Ethereum) costs right now, next to its fair price. Reads only: it cannot buy, sell or reach a wallet. The price is what a signed order would get at CoW Protocol, compared with the public pools. Read summary, verdict and note first: stop means the market price is far from fair. A token is not the share, and many people may not hold it.',{symbol:ticker,side:z.enum(['buy','sell']).default('buy'),amount:z.number().positive().max(9999999).describe('USDC to spend when buying, tokens to sell when selling')},async({symbol,side,amount})=>{
    if(!mayPool())fail(429,'Too many token quotes. Wait a minute')
    const quote=await swap.quote({symbol,side,amount:plain(amount)})
-   return {realMarket:true,canTrade:false,summary:sayQuote(quote),quote}
+   return {realMarket:true,canTrade:false,summary:sayQuote(quote),worthUsd:worth(quote),quote}
   },'read',z.looseObject(QUOTE_SHAPE))
   tool('compare_tokens','Buy prices of 2 to 4 tokenized stocks for the same amount of USDC, the one closest to its fair price first. Reads only. Takes a few seconds per stock. A better price against fair says nothing about where the stock goes.',{symbols:z.array(ticker).min(2).max(4),amountUsdc:z.number().min(1).max(9999999).default(100).describe('USDC to spend on each')},async({symbols,amountUsdc})=>{
    const rows=[]
    // One at a time: the exchanges count requests for everyone together.
    for(const symbol of new Set(symbols)){
     if(!mayPool()){rows.push({symbol,error:'Too many token quotes. Wait a minute'});continue}
-    try{const q=await swap.quote({symbol,side:'buy',amount:plain(amountUsdc)});rows.push({symbol,token:q.token,verdict:q.verdict,lossPct:q.lossPct,priceUsd:q.pool.priceUsd,fairUsd:q.fair?.priceUsd??null,gets:units(q.get.amount),summary:sayQuote(q),note:q.note})}
+    try{const q=await swap.quote({symbol,side:'buy',amount:plain(amountUsdc)});rows.push({symbol,token:q.token,verdict:q.verdict,lossPct:q.lossPct,priceUsd:q.pool.priceUsd,fairUsd:q.fair?.priceUsd??null,gets:units(q.get.amount),worthUsd:worth(q),summary:sayQuote(q),note:q.note})}
     catch(e){if(!e.status)throw e;rows.push({symbol,error:e.message})}
    }
    if(rows.every(r=>r.error))fail(503,rows[0].error)
    const place=r=>r.error?1e9:r.lossPct===null?1e8:Math.abs(r.lossPct)
    return {realMarket:true,canTrade:false,amountUsdc,tokens:rows.sort((a,b)=>place(a)-place(b))}
+  })
+  tool('price_by_size','What one tokenized stock costs at 2 to 5 order sizes, smallest first, and the largest of those sizes that costs at most '+NEAR+'% more than fair. Use it before a larger order: many tokens have little on offer, and the price breaks as the order grows. Reads only. Takes a few seconds per size, and each size counts as a token quote.',{symbol:ticker,amountsUsdc:z.array(z.number().min(1).max(9999999)).min(2).max(5).default([25,100,500,2000]).describe('USDC to spend, one entry per size')},async({symbol,amountsUsdc})=>{
+   const rows=[]
+   for(const amount of [...new Set(amountsUsdc)].sort((a,b)=>a-b)){
+    if(!mayPool()){rows.push({usdc:amount,error:'Too many token quotes. Wait a minute'});continue}
+    try{const q=await swap.quote({symbol,side:'buy',amount:plain(amount)});rows.push({usdc:amount,priceUsd:q.pool.priceUsd,fairUsd:q.fair?.priceUsd??null,lossPct:q.lossPct,gets:units(q.get.amount),worthUsd:worth(q),verdict:q.verdict,note:q.note})}
+    catch(e){if(!e.status)throw e;rows.push({usdc:amount,error:e.message})}
+   }
+   const good=rows.filter(r=>!r.error)
+   if(!good.length)fail(503,rows[0].error)
+   // A larger size only counts when every smaller one was measured and close too.
+   let near=null;for(const r of rows){if(r.error||r.lossPct===null||r.lossPct>NEAR)break;near=r.usdc}
+   const known=good.some(r=>r.lossPct!==null)
+   return {realMarket:true,canTrade:false,symbol,token:symbol+'on',largestNearFairUsdc:near,
+    summary:!known?'No fair price to compare with.':near===null?(rows[0].error||rows[0].lossPct===null?'The smallest size could not be compared, so no size can be called close to fair.':'Even '+rows[0].usdc+' USDC costs '+rows[0].lossPct.toFixed(2)+'% more than fair.'):'Of the sizes asked, up to '+near+' USDC costs at most '+NEAR+'% more than fair.',
+    sizes:rows,note:'Prices of this moment, asked one after another. Sizes in between were not measured.'}
+  })
+  tool('round_trip','What it would cost to buy a tokenized stock and sell it straight back at the prices of this moment: USDC in, USDC out and the difference. Shows how hard it is to get out, which a buy price alone hides. Reads only, nothing is bought. Counts as two token quotes.',{symbol:ticker,amountUsdc:z.number().min(1).max(9999999).default(100).describe('USDC to spend')},async({symbol,amountUsdc})=>{
+   if(!mayPool())fail(429,'Too many token quotes. Wait a minute')
+   const buy=await swap.quote({symbol,side:'buy',amount:plain(amountUsdc)})
+   // Never more tokens than the first half would give.
+   const tokens=Math.floor(buy.get.amount*1e6)/1e6
+   if(!(tokens>0))fail(400,'This amount is too small to sell back')
+   if(!mayPool())fail(429,'Too many token quotes. Wait a minute')
+   let sell
+   try{sell=await swap.quote({symbol,side:'sell',amount:plain(tokens)})}
+   catch(e){if(e.status!==404)throw e;return {realMarket:true,canTrade:false,symbol,token:buy.token,paysUsdc:amountUsdc,tokens,returnsUsdc:null,lostUsdc:null,lostPct:null,summary:'You could buy '+units(tokens)+' '+buy.token+' for '+amountUsdc+' USDC, but nobody offers to buy that many back right now.',note:buy.note}}
+   const back=sell.get.amount,lost=amountUsdc-back
+   return {realMarket:true,canTrade:false,symbol,token:buy.token,paysUsdc:amountUsdc,tokens,returnsUsdc:round(back),lostUsdc:round(lost),lostPct:round(lost/amountUsdc*100),
+    summary:amountUsdc+' USDC buys '+units(tokens)+' '+buy.token+'. Sold straight back it returns '+back.toFixed(2)+' USDC, '+Math.abs(lost).toFixed(2)+(lost<0?' more':' less')+' than you paid.',
+    buy:{priceUsd:buy.pool.priceUsd,verdict:buy.verdict,note:buy.note},sell:{priceUsd:sell.pool.priceUsd,verdict:sell.verdict,note:sell.note},
+    note:'Two quotes a moment apart, not a trade. The Ethereum fee for approving a token is not included.'}
+  })
+  tool('check_mrvt','The official contract of MRVT, the project\'s own token on Robinhood Chain, with its price. Give an address to learn whether it is the official one: names and tickers can be copied, addresses cannot. MRVT is not a stock token and cannot be ordered here. Reads only.',{address:z.string().trim().max(100).optional().describe('The full address somebody gave the person')},async({address})=>{
+   if(!coin?.address)fail(409,'The token is not switched on here')
+   const official=coin.address,whole=address===undefined||/^0x[a-f0-9]{40}$/i.test(address),same=whole&&address?.toLowerCase()===official.toLowerCase()
+   let live=null
+   try{const s=await coin.state();live={priceEth:s.priceEth,marketCapEth:s.capEth,ethInPool:s.raised,feePct:(s.feeBps+s.taxBps)/100,at:s.at}}catch(e){if(!e.status)throw e}
+   return {official,network:'Robinhood Chain, chain id 4663',...(address===undefined?{}:{asked:address,isOfficial:same}),
+    summary:address===undefined?'The official MRVT contract is '+official+'.':!whole?'That is not a full address, so it cannot be checked. Compare all 42 characters with '+official+'.':same?'Yes, this is the official MRVT contract.':'No, this is not the official MRVT contract. The official one is '+official+'.',
+    live,...(live?{}:{liveNote:'Robinhood Chain did not answer, so there is no price right now'}),site:site+'/#token',
+    note:'MRVT is a small token and can lose all its value. Buying is closed in some places, the EU and the UK included. Nothing here is investment advice.'}
   })
   tool('token_radar','All '+Object.keys(TOKENS).length+' tokenized stocks by how far their price on Ethereum is from the fair price, for a 100 USDC purchase. Answered at once from memory: they are measured one after another in the background, each with its age. Use token_quote for the price right now. Reads only.',{limit:z.number().int().min(1).max(39).default(10),order:z.enum(['furthest','closest']).default('furthest').describe('Furthest from fair first, or closest first')},a=>({realMarket:true,canTrade:false,...radar.view(a)}))
   tool('trading_day','All listed stocks on one trading day of the past month, best first.',{date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD, the latest day if empty')},async({date})=>{
@@ -209,6 +262,8 @@ export function mcpHandler({store,quotes,wall,swap,desk,radar,watches,runner,ide
    if(!list.length)fail(404,'No prices for that day. It may be a weekend, a holiday or more than a month ago')
    return {source:'Yahoo Finance',mayBeDelayed:true,day,stocks:list.map(([q,v])=>({symbol:q.symbol,priceUsd:v.price,dayPct:v.pct}))}
   })
+  mrvtTools({tool,coin,mayPool,site})
+  labTools({tool,ticker,quotes,wall,swap,radar,mayPool,worth,units,clock:marketClock,now,site})
   if(can('read')){
   tool('get_fund','One fund: value, cash, positions, rules, limits, orders that wait for a signature (ordersWaiting) or are signed and not filled yet (ordersOpen), and what is left of today\'s limits. Only filled orders change cash and positions.',{fund:fundId},async({fund})=>{
    const f=owned(fund),px=await prices([f]),d=detail(store,f,px,now()),today=f.state.day===new Date(now()).toISOString().slice(0,10)?f.state.trades:0

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="live.css">
 <link rel="stylesheet" href="observatory.css">
 <link rel="stylesheet" href="wall.css">
-<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="swap.css"><link rel="stylesheet" href="coin.css"><link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="swap.css"><link rel="stylesheet" href="coin.css"><link rel="stylesheet" href="hearth.css"><link rel="stylesheet" href="polish.css">
 <link rel="icon" type="image/svg+xml" href="merovant.svg"><link rel="icon" sizes="32x32" href="favicon.ico"><link rel="apple-touch-icon" href="brand/icon.png">
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -165,6 +165,12 @@
 <div class="coinView"><div class="coinScene"><svg id="coinCurve" preserveAspectRatio="none" role="img"></svg><div id="coinLabels" aria-hidden="true"></div></div>
 <div class="coinLooker"><input id="coinLook" type="range" min="0" max="900" value="250" aria-label="Look along the curve"><p id="coinSaid"></p></div>
 <dl id="coinFigures"></dl></div>
+<div class="hearth waiting"><div class="hearthScene"><img src="lake.webp" alt="" width="1440" height="720" loading="lazy"><canvas id="hearthLights" aria-hidden="true"></canvas>
+<div class="hearthSay"><h3>Burned for good</h3><strong id="hearthBurned">–</strong><p id="hearthSaid">Every burn lights up the lake.</p></div><button type="button" id="hearthPause" aria-label="Pause the lights">Ⅱ</button></div>
+<div class="hearthParts"><div class="hearthBar" id="hearthBar" aria-hidden="true"><i class="pool"></i><i class="held"></i><i class="burned"></i></div><div class="hearthRule" aria-hidden="true"></div>
+<ul class="hearthKey" id="hearthKey"><li class="pool"><i></i>In the pool <b>–</b></li><li class="held"><i></i>In wallets <b>–</b></li><li class="burned"><i></i>Burned <b>–</b></li></ul></div>
+<div class="hearthLow"><dl id="hearthFigures"></dl><div class="hearthDeals"><h3>Latest</h3><ol id="hearthDeals"></ol></div></div>
+<p class="hearthNote" id="hearthNote">Counting the trades on Robinhood Chain.</p></div>
 </section>
 <section id="equities">
 <div class="conservatory"><div class="glass"><div class="grove" aria-hidden="true"></div><svg id="vine" role="img"></svg><div id="vineLabels" aria-hidden="true"></div></div>
@@ -204,5 +210,5 @@
 <div class="copyright"><span>© 2026 Merovant. All rights reserved.</span><span>New project, no external audit yet. Not investment advice. <a href="#risk">Read the risks</a></span><a href="#home">Back to top ↑</a></div>
 </div>
 <dialog id="panel"><button class="close" aria-label="Close" onclick="panel.close()">×</button><div id="body"></div></dialog>
-<script src="snapshot.js"></script><script src="app.js"></script><script src="logos.js"></script><script src="stocks.js"></script><script src="explore.js"></script><script src="docs.js"></script><script src="live.js"></script><script src="terminal.js"></script><script src="chat.js"></script><script src="agents.js"></script><script src="swap.js"></script><script src="orders.js"></script><script src="coin.js"></script><script src="desk.js"></script><script src="bars.js"></script><script src="motion.js"></script><script src="observatory.js"></script><script src="wall.js"></script><script src="home.js"></script></body></html>
+<script src="snapshot.js"></script><script src="app.js"></script><script src="logos.js"></script><script src="stocks.js"></script><script src="explore.js"></script><script src="docs.js"></script><script src="live.js"></script><script src="terminal.js"></script><script src="chat.js"></script><script src="agents.js"></script><script src="swap.js"></script><script src="orders.js"></script><script src="coin.js"></script><script src="hearth.js"></script><script src="desk.js"></script><script src="bars.js"></script><script src="motion.js"></script><script src="observatory.js"></script><script src="wall.js"></script><script src="home.js"></script></body></html>
 

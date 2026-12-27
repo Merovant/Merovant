@@ -92,14 +92,14 @@ The home page has a block for MRVT, the project's own token. It launched on 27 D
 
 | | | Check it |
 |---|---|---|
-| Tests | 257, all passing | `npm test` |
+| Tests | 279, all passing | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | Known vulnerabilities in dependencies | 0 on 24 December 2026 | `npm audit --omit=dev` |
 | Direct dependencies | 5: Express, ethers, MCP SDK, Zod, Claude SDK | [`package.json`](package.json) |
-| Server code | about 2,400 lines, no build step | [`server/`](server) |
+| Server code | about 2,700 lines, no build step | [`server/`](server) |
 | A whole sale on a copy of Ethereum | 9 of 9 steps on 24 December 2026 | [docs/PROOF.md](docs/PROOF.md#a-whole-sale) |
 | Live site against Ethereum and CoW Protocol | 9 of 9 checks on 24 December 2026 | [docs/PROOF.md](docs/PROOF.md) |
-| MCP tools | 10 without a key, 25 with every permission | [docs/MCP.md](docs/MCP.md) |
+| MCP tools | 29 without a key, 44 with every permission | [docs/MCP.md](docs/MCP.md) |
 | Rules and limits | 6 kinds of rules, 5 limits | [`server/config.mjs`](server/config.mjs) |
 | Stocks | 40 large US companies, 39 of them as tokens | [`server/wall.mjs`](server/wall.mjs), [`server/tokens.mjs`](server/tokens.mjs) |
 

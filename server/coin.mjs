@@ -1,6 +1,7 @@
 // The project's own token on Pons v3 (Robinhood Chain): its price curve, quotes and what a wallet holds.
 // A v3 launch has no bonding curve contract. The whole supply sits in one locked Uniswap v4 position, so the price follows x*y=k from the opening price up.
 // This server only reads the chain. The page builds the transaction, the wallet signs and sends it.
+import {createLedger} from './ledger.mjs'
 import {Interface,AbiCoder,ZeroAddress,getAddress,isAddress,keccak256,formatEther,parseUnits} from 'ethers'
 
 export const COIN_CHAIN=4663,COIN_RPC=['https://rpc.mainnet.chain.robinhood.com']
@@ -113,5 +114,6 @@ export function createCoin({address='',rpcs=COIN_RPC,ask=fetch,now=Date.now,log=
   const spend=open(PERMIT,'allowance',p),balance=open(ERC,'balanceOf',b)[0]
   return {balance:String(balance),balanceText:formatEther(balance),toPermit2:String(open(ERC,'allowance',a)[0]),toRouter:String(spend.amount),toRouterUntil:Number(spend.expiration)}
  }
- return {state,quote,holdings,live:!!token}
+ const book=token?createLedger({token,rpcs,launch:identity,ask,now,log}):null
+ return {state,quote,holdings,live:!!token,address:token,ledger:()=>book?book.view():{ready:false},burn:tx=>book?.burn(tx)||[],warm:()=>book?.refresh()}
 }

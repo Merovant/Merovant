@@ -60,8 +60,8 @@ test('the skill is served as text, resource and zip, and matches the server',asy
 })
 test('prompts give ready first messages and reject hidden text',async t=>{
  const s=await boot(t,48963),c=await s.agent(),k=await s.agent(['propose'])
- assert.deepEqual((await c.listPrompts()).prompts.map(p=>p.name),['start','design_fund'])
- assert.deepEqual((await k.listPrompts()).prompts.map(p=>p.name).sort(),['design_fund','morning','review_fund','review_stocks','start'])
+ assert.deepEqual((await c.listPrompts()).prompts.map(p=>p.name),['start','design_fund','before_i_buy','test_a_mix'])
+ assert.deepEqual((await k.listPrompts()).prompts.map(p=>p.name).sort(),['before_i_buy','design_fund','morning','review_fund','review_stocks','start','test_a_mix'])
  assert.match((await c.getPrompt({name:'start'})).messages[0].content.text,/start_here/)
  assert.match((await c.getPrompt({name:'design_fund',arguments:{goal:'calm tech mix'}})).messages[0].content.text,/calm tech mix/)
  await assert.rejects(c.getPrompt({name:'design_fund',arguments:{goal:'line\nbreak'}}))

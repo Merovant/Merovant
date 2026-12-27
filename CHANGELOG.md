@@ -1,7 +1,11 @@
 # Changelog
 
-## After 4.0.0, 27 December 2026
+## 5.0.0, 27 December 2026
 
+- 19 new MCP tools, all without a key: the cost of getting out again (`round_trip`), the price by order size, mixes of stocks, a trading calendar, tools for developers (`token_contract`, `preview_order`, `check_rules`) and six about MRVT. 29 tools without a key now, 44 with every permission.
+- Two new prompts: `before_i_buy` and `test_a_mix`.
+- A panel under the token block: MRVT burned, in the pool and in wallets, holders, volume and the latest trades, counted from the chain. Every light over the lake is the same number of burned tokens.
+- The console on the MCP page knows `sizes`, `trip`, `mrvt`, `burned`, `trades`, `deals`, `stats`, `alike`, `sectors`, `calendar` and `lines`.
 - A block for the project's token, MRVT (`0xc8a35799AC1d97de0cDbd4712E465d77707d21E6` on Robinhood Chain): price curve, buying, selling and burning in the person's own wallet. A server shows live figures only with `COIN_ADDRESS` set.
 - The address of the token is in the page itself and in `/llms.txt`, so readers without scripts see it too. A test keeps every copy the same.
 - Desktop Chrome no longer freezes on the home page. A slowly turning ring in Explore hung its compositor, so it now stands still.
