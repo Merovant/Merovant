@@ -34,6 +34,7 @@ Your agent does the thinking, and the server checks and records. If you have no 
 | [`desk.mjs`](server/desk.mjs) | Orders from proposal to fill | `mcp.mjs`, `runner.mjs`, Trade and Portfolio |
 | [`cow.mjs`](server/cow.mjs) | The order text, signatures and CoW Protocol | `swap.mjs`, `desk.mjs` |
 | [`swap.mjs`](server/swap.mjs) | Token quotes and fair prices | `mcp.mjs`, `desk.mjs`, Trade |
+| [`coin.mjs`](server/coin.mjs) | Price and curve of the project's own token, from Robinhood Chain | The token block |
 | [`store.mjs`](server/store.mjs) | Funds, orders, keys, chained receipts | Everything that writes |
 | [`story.mjs`](server/story.mjs), [`watches.mjs`](server/watches.mjs), [`radar.mjs`](server/radar.mjs) | Morning brief, price watches, the token radar | `mcp.mjs`, a timer |
 
@@ -79,11 +80,19 @@ A fund counts on a part of the USDC in your wallet. Its rules look at the market
 node examples/verify-chain.mjs data/merovant.db FUND_ID
 ```
 
+## The token block
+
+The home page has a block for MRVT, the project's own token. It launched on 27 December 2026 through [Pons](https://ponsfamily.com/) v3 on Robinhood Chain, a different network from the stocks. You do not need it for anything else here.
+
+`0xc8a35799AC1d97de0cDbd4712E465d77707d21E6`
+
+[`server/coin.mjs`](server/coin.mjs) reads the price and the curve from the chain. [`public/coin.js`](public/coin.js) builds each purchase, sale and burn in the browser, and your wallet sends it. Every trade pays 4%: 1% to Pons and the creator, and a 3% creator tax. Burned tokens are gone and you get nothing for them. Buying on merovant.sbs is closed where the Pons terms close it, the EU and the UK included. Pons has published no audit of its contracts, and the token can lose all its value.
+
 ## In numbers
 
 | | | Check it |
 |---|---|---|
-| Tests | 246, all passing | `npm test` |
+| Tests | 256, all passing | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | Known vulnerabilities in dependencies | 0 on 24 December 2026 | `npm audit --omit=dev` |
 | Direct dependencies | 5: Express, ethers, MCP SDK, Zod, Claude SDK | [`package.json`](package.json) |
@@ -94,7 +103,7 @@ node examples/verify-chain.mjs data/merovant.db FUND_ID
 | Rules and limits | 6 kinds of rules, 5 limits | [`server/config.mjs`](server/config.mjs) |
 | Stocks | 40 large US companies, 39 of them as tokens | [`server/wall.mjs`](server/wall.mjs), [`server/tokens.mjs`](server/tokens.mjs) |
 
-**What has not been done yet.** No real purchase has been made with this code. A whole sale ran on a local copy of Ethereum with made-up money. The chat was tested with a stand-in for the model, not with Claude itself. Real orders on merovant.sbs have been open to every wallet since 25 December 2026, except in countries where the issuer does not allow these tokens. Signatures were checked against CoW Protocol's test network and its contract on Ethereum, quotes against the live service. There has been no external audit.
+**What has not been done yet.** We have no confirmed real purchase made with this code. The transactions of the token block were built in a browser with a stand-in wallet and simulated on the live network, not sent. A whole sale ran on a local copy of Ethereum with made-up money. The chat was tested with a stand-in for the model, not with Claude itself. Real orders on merovant.sbs have been open to every wallet since 25 December 2026, except in countries where the issuer does not allow these tokens. Signatures were checked against CoW Protocol's test network and its contract on Ethereum, quotes against the live service. There has been no external audit.
 
 ## Run it yourself
 

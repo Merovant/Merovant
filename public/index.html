@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merovant — Agentic funds</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merovant · Your AI writes the order, you sign it</title>
 <meta name="description" content="Buy and sell tokenized US stocks on Ethereum from your own wallet. Your rules or your AI write the order, only your signature makes it real.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Merovant"><meta property="og:url" content="https://merovant.sbs/">
 <meta property="og:title" content="Merovant. Your AI writes the order, you sign it"><meta property="og:description" content="39 tokenized US stocks on Ethereum. Connect Claude, Cursor or any MCP client. The tokens stay in your wallet.">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="live.css">
 <link rel="stylesheet" href="observatory.css">
 <link rel="stylesheet" href="wall.css">
-<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="swap.css"><link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="home.css"><link rel="stylesheet" href="agents.css"><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="swap.css"><link rel="stylesheet" href="coin.css"><link rel="stylesheet" href="polish.css">
 <link rel="icon" type="image/svg+xml" href="merovant.svg"><link rel="icon" sizes="32x32" href="favicon.ico"><link rel="apple-touch-icon" href="brand/icon.png">
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -27,6 +27,7 @@
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 .8v4.4M12 18.8v4.4M.8 12h4.4M18.8 12h4.4M4.1 4.1l3 3M16.9 16.9l3 3M19.9 4.1l-3 3M7.1 16.9l-3 3M9.6 12h4.8M10.2 14h3.6M10.2 10h3.6"/></symbol>
 <symbol id="i-profile" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.6" ry="10.6"/><path d="M9 8.6a3 3 0 0 1 6 0q0 2-1.2 3v1.6q3.6.6 4.6 4.8M10.2 11.6v1.6q-3.6.6-4.6 4.8M8.6 17.4h6.8M9.6 19.4h4.8"/></symbol>
 <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4.6 10.2Q.8 21.6 7 21.6h10q6.2 0 2.4-11.4M3.6 10.2h16.8M5.6 10.2q0-5.4 6.4-5.4t6.4 5.4M7.4 13.2l-1.2 5M10.4 13.2l-.6 5M13.6 13.2l.6 5M16.6 13.2l1.2 5"/><circle cx="10.6" cy="3.2" r="1.5"/><circle cx="13.4" cy="3.2" r="1.5"/></symbol>
+<symbol id="i-token" viewBox="0 0 24 24"><path d="M12 1.6a10.4 10.4 0 1 0 0 20.8 10.4 10.4 0 0 0 0-20.8M12 4.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2"/><path fill="currentColor" d="M12 6.8q.5 4.300 4.600 5.200-4.100.9-4.600 5.200-.5-4.300-4.600-5.200 4.100-.9 4.600-5.200z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M2.5 5.5h19M2.5 12h19M2.5 18.5h19"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></symbol>
 <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
@@ -41,7 +42,7 @@
   <path d="M25 49 11 65 3 88 34 88 27 81ZM75 49 89 65 97 88 66 88 73 81Z"/>
   <path fill="#b28a46" d="M50 3Q52 16 64 18Q52 20 50 33Q48 20 36 18Q48 16 50 3Z"/>
 </svg>Merovant</a>
-<nav id="nav"><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg><span>Explore</span></a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg><span>Build</span></a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg><span>Control</span></a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg><span>Trade</span></a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg><span>Portfolio</span></a><a href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg><span>MCP</span></a><a href="#docs"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg><span>Docs</span></a><button class="inMenu" onclick="profile()"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button><a class="inMenu" href="https://x.com/Merovantsbs" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>X</span></a><a class="inMenu" href="https://github.com/Merovant" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a><button class="inMenu" id="duskMenu"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span>Evening light</span></button></nav>
+<nav id="nav"><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg><span>Explore</span></a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg><span>Build</span></a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg><span>Control</span></a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg><span>Trade</span></a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg><span>Portfolio</span></a><a href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg><span>MCP</span></a><a href="#token"><svg class="ico" aria-hidden="true"><use href="#i-token"/></svg><span>Token</span></a><a href="#docs"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg><span>Docs</span></a><button class="inMenu" onclick="profile()"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg><span>Profile</span></button><a class="inMenu" href="https://x.com/Merovantsbs" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span>X</span></a><a class="inMenu" href="https://github.com/Merovant" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a><button class="inMenu" id="duskMenu"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg><span>Evening light</span></button></nav>
 <div class="controls"><a class="social" href="https://x.com/Merovantsbs" target="_blank" rel="noopener" aria-label="Merovant on X" title="Merovant on X"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></a><a class="social" href="https://github.com/Merovant" target="_blank" rel="noopener" aria-label="Merovant on GitHub" title="Merovant on GitHub"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg></a><button id="dusk" title="Toggle evening light" aria-label="Evening light" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button><button id="profile" onclick="profile()" aria-label="Profile"><svg class="ico" aria-hidden="true"><use href="#i-profile"/></svg></button><button id="wallet" class="outline" onclick="login()"><span class="gem"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><span id="account">Connect wallet</span></button>
 <button id="menu" aria-label="Menu" aria-expanded="false" onclick="toggleMenu()"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <div id="ticker" role="group" aria-label="Market ticker"><button id="tickerPause" aria-label="Pause market ticker">Ⅱ</button><div id="tickerRail"><div id="tickerStrip"><p>Reading the first quotes…</p></div></div><p id="tickerNote"></p></div></header><div id="landing"><section id="home">
@@ -51,9 +52,9 @@
 <div class="stars"></div></div>
 <div class="spark" aria-hidden="true"></div><div class="lightDust" aria-hidden="true"></div>
 <main>
-<h1>Agentic funds <em>for an autonomous economy.</em></h1>
-<p>Your rules or your AI write the order. You sign it in your own wallet, and real tokenized stocks arrive there.</p>
-<div class="actions"><a class="solid" href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Buy stocks</a><a class="outline" href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a href="#explore">Explore prices <span aria-hidden="true">↓</span></a></div>
+<h1>Your AI writes<br>the order. <em>You sign it.</em></h1>
+<p>Buy and sell tokenized US stocks on Ethereum from your own wallet. Your AI or your rules write the order, and nothing moves without your signature.</p>
+<div class="actions"><a class="solid" href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Buy stocks</a><a class="outline" href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg>Connect your AI</a><a href="#explore">Explore prices <span aria-hidden="true">↓</span></a></div>
 </main>
 <div class="process">
 <div class="pathEnd"><a href="#activity"><svg class="ico" aria-hidden="true"><use href="#i-spire"/></svg><span>An order</span></a><button id="sequence" aria-label="Pause animation">Ⅱ</button></div>
@@ -97,7 +98,7 @@
 </div>
 <div class="movie"><button id="player" aria-controls="film" aria-label="Play background video">▷ Play</button></div>
 </div>
-<div id="wall" class="wall">
+<div id="wall" class="wall folded">
 <div class="cornice" aria-hidden="true"></div>
 <div class="hall">
 <div class="wallTop">
@@ -116,10 +117,11 @@
 <div id="tiles"></div>
 <button id="allTiles" hidden></button>
 </div>
+<button type="button" class="unfold" aria-expanded="false" data-more="More market figures" data-less="Fewer market figures">More market figures</button>
 <div id="ledger"></div>
 <p class="wallFoot" id="wallFoot"></p>
 </div></div>
-<div class="observatory"><div class="console framed">
+<div class="observatory folded"><div class="console framed">
 <section id="priceStudy">
 <div class="studyHead"><div><h3>Price action</h3><p id="studyStock"></p></div><div class="candleOpts"><a id="tradeLink" href="#trade/NVDA">Trade NVDA</a><label class="pick">Stock <select id="stockPick"></select></label><div id="lengthBar" role="group" aria-label="Candles shown"><button data-size="36">36</button><button data-size="78">78</button><button data-size="156">156</button></div></div></div>
 <div id="ohlc"></div>
@@ -127,6 +129,7 @@
 <div id="barFoot"><span id="barSource"></span><span>5 min · UTC · Regular sessions only</span></div>
 </section>
 <div id="metrics"></div>
+<button type="button" class="unfold" aria-expanded="false" data-more="All tokens against the fair price" data-less="Hide the comparison">All tokens against the fair price</button>
 <section class="history">
 <div class="historyTop"><h3>Against the fair price</h3><div id="ranges" role="group" aria-label="Scale"></div></div>
 <div id="track"></div>
@@ -145,6 +148,22 @@
 <div id="rows"></div>
 </div></div>
 <div class="shore" aria-hidden="true"></div>
+</section>
+<section id="token">
+<div class="specimen framed"><h2 id="coinName">Merovant <em>MRVT</em></h2>
+<p class="coinAt" id="coinAddress"><a href="https://robinhoodchain.blockscout.com/token/0xc8a35799AC1d97de0cDbd4712E465d77707d21E6" target="_blank" rel="noopener">0xc8a35799AC1d97de0cDbd4712E465d77707d21E6</a></p>
+<div id="coinSides" role="group" aria-label="What to do"><button type="button" data-side="buy" aria-pressed="true">Buy</button><button type="button" data-side="sell" aria-pressed="false">Sell</button><button type="button" data-side="burn" aria-pressed="false">Burn</button></div>
+<form id="coinForm">
+<div class="coinField"><input id="coinAmount" inputmode="decimal" autocomplete="off" placeholder="0.0" aria-label="Amount" disabled><button type="button" id="coinMax" hidden>All</button><span id="coinUnit">ETH</span></div>
+<div class="coinUnder"><span id="coinHeld"></span><label id="coinSlip">Price may move by<select id="coinSlipPick"><option value="100">1%</option><option value="300">3%</option><option value="500">5%</option></select></label></div>
+<div id="coinGet" aria-live="polite"></div>
+<p id="coinNote">MRVT is live on Robinhood Chain, launched through Pons. Loading the current price.</p>
+<button class="solid" id="coinGo" disabled>Loading</button>
+</form>
+<p class="coinRisk">The token can lose all its value. It trades through <a href="https://ponsfamily.com/" target="_blank" rel="noopener">Pons</a>, which has published no audit of its contracts. Not financial advice.</p></div>
+<div class="coinView"><div class="coinScene"><svg id="coinCurve" preserveAspectRatio="none" role="img"></svg><div id="coinLabels" aria-hidden="true"></div></div>
+<div class="coinLooker"><input id="coinLook" type="range" min="0" max="900" value="250" aria-label="Look along the curve"><p id="coinSaid"></p></div>
+<dl id="coinFigures"></dl></div>
 </section>
 <section id="equities">
 <div class="conservatory"><div class="glass"><div class="grove" aria-hidden="true"></div><svg id="vine" role="img"></svg><div id="vineLabels" aria-hidden="true"></div></div>
@@ -178,11 +197,11 @@
 <div id="workspace" hidden></div>
 <div class="sitefoot"><div class="tide" aria-hidden="true"></div>
 <div class="colophon"><a href="#home" class="signature">Merovant</a><div class="follow"><p>Tokenized US stocks, signed by you.</p><div role="group" aria-label="Merovant elsewhere"><a href="https://x.com/Merovantsbs" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>@Merovantsbs</a><a href="https://github.com/Merovant" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></div></div></div>
-<div><h3>Platform</h3><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg>Explore stocks</a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg>Control</a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Trade</a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Portfolio</a></div>
+<div><h3>Platform</h3><a href="#explore"><svg class="ico" aria-hidden="true"><use href="#i-explore"/></svg>Explore stocks</a><a href="#build"><svg class="ico" aria-hidden="true"><use href="#i-build"/></svg>Build a fund</a><a href="#control"><svg class="ico" aria-hidden="true"><use href="#i-control"/></svg>Control</a><a href="#trade"><svg class="ico" aria-hidden="true"><use href="#i-trade"/></svg>Trade</a><a href="#portfolio"><svg class="ico" aria-hidden="true"><use href="#i-portfolio"/></svg>Portfolio</a><a href="#token"><svg class="ico" aria-hidden="true"><use href="#i-token"/></svg>Token</a></div>
 <div><h3>Resources</h3><a href="#docs"><svg class="ico" aria-hidden="true"><use href="#i-docs"/></svg>Documentation</a><a href="#mcp"><svg class="ico" aria-hidden="true"><use href="#i-mcp"/></svg>AI agents · MCP</a><a href="#activity"><svg class="ico" aria-hidden="true"><use href="#i-mere"/></svg>How an order works</a><button id="lite" aria-pressed="false">Lite mode · Off</button></div>
 <div><h3>Legal · Italia</h3><a href="#terms">Terms of use</a><a href="#agreement">User agreement</a><a href="#privacy">Privacy & cookies</a><a href="#risk">Risk disclosure</a></div>
-<div class="copyright"><span>© 2026 Merovant. All rights reserved.</span><span>Preview · Not investment advice</span><a href="#home">Back to top ↑</a></div>
+<div class="copyright"><span>© 2026 Merovant. All rights reserved.</span><span>New project, no external audit yet. Not investment advice. <a href="#risk">Read the risks</a></span><a href="#home">Back to top ↑</a></div>
 </div>
 <dialog id="panel"><button class="close" aria-label="Close" onclick="panel.close()">×</button><div id="body"></div></dialog>
-<script src="snapshot.js"></script><script src="app.js"></script><script src="logos.js"></script><script src="stocks.js"></script><script src="explore.js"></script><script src="docs.js"></script><script src="live.js"></script><script src="terminal.js"></script><script src="chat.js"></script><script src="agents.js"></script><script src="swap.js"></script><script src="orders.js"></script><script src="desk.js"></script><script src="bars.js"></script><script src="motion.js"></script><script src="observatory.js"></script><script src="wall.js"></script><script src="home.js"></script></body></html>
+<script src="snapshot.js"></script><script src="app.js"></script><script src="logos.js"></script><script src="stocks.js"></script><script src="explore.js"></script><script src="docs.js"></script><script src="live.js"></script><script src="terminal.js"></script><script src="chat.js"></script><script src="agents.js"></script><script src="swap.js"></script><script src="orders.js"></script><script src="coin.js"></script><script src="desk.js"></script><script src="bars.js"></script><script src="motion.js"></script><script src="observatory.js"></script><script src="wall.js"></script><script src="home.js"></script></body></html>
 

@@ -3,7 +3,7 @@ const LISTED=priority.filter(s=>s!=='MS') // Morgan Stanley has no token
 const sectorOf=s=>Object.keys(sectors).find(k=>sectors[k][s])
 const radar={rows:new Map(),failed:false,at:0}
 const BEARING=[180,146,112],STARS=['NVDA','TSLA','AAPL'] // degrees clockwise from the right
-const SHORT=12
+const SHORT=matchMedia('(max-width:600px)').matches?6:12
 let star=0,scale=2,chosenToken='NVDA',tabMode='all',allRows=false
 const price=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const lastOf=s=>quotes.find(q=>q.symbol===s)?.values.at(-1)

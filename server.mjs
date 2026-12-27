@@ -18,6 +18,7 @@ import {digest} from './server/config.mjs'
 import {mcpHandler} from './server/mcp.mjs'
 import {createChat,chatSettings} from './server/chat.mjs'
 import {createRadar} from './server/radar.mjs'
+import {createCoin,coinAccess} from './server/coin.mjs'
 import {createWatches} from './server/watches.mjs'
 import {llms} from './server/llms.mjs'
 import {SKILL,SKILL_ZIP} from './server/skill.mjs'
@@ -34,7 +35,7 @@ async function tunnel(port){
 // Script files come from this server only. Inline handlers in the markup are the one exception, inline <script> stays blocked.
 const CSP=["default-src 'none'","script-src 'self'","script-src-attr 'unsafe-inline'","style-src 'self' 'unsafe-inline'","img-src 'self' data:","font-src 'self'","media-src 'self'","connect-src 'self'","form-action 'self'","base-uri 'none'","frame-ancestors 'none'"].join('; ')
 // Dependencies are arguments so that tests can supply their own clock, prices and database.
-export function createApp({port=48163,file=here('./data/merovant.db'),quotes=patient(markets),bars=candleData,wall=createWall(),swap=createSwap(),only=null,chat:settings={},now=Date.now,log=console,publicOrigin='',maxPending=10_000}={}){
+export function createApp({port=48163,file=here('./data/merovant.db'),quotes=patient(markets),bars=candleData,wall=createWall(),swap=createSwap(),coin=createCoin(),only=null,chat:settings={},now=Date.now,log=console,publicOrigin='',maxPending=10_000}={}){
 // publicOrigin is the site's own https address when it runs on a server behind the shared proxy.
 const app=express(),origin=publicOrigin||'http://127.0.0.1:'+port,host=URL.parse(origin)?.host,hosted=!!publicOrigin
 if(hosted&&(URL.parse(origin)?.origin!==origin||!origin.startsWith('https://')))throw Error('PUBLIC_ORIGIN must look like https://example.com')
@@ -115,6 +116,20 @@ app.post('/api/v1/tokens/quote',async(req,res)=>{
   res.json(await swap.quote({symbol,side,amount}))
  }catch(e){sorry(res,e)}
 })
+// The project's own token on Robinhood Chain. Reading is open to everyone, the transaction is built in the page and signed in the wallet.
+const coinLooks=bucket(60,60000,now)
+app.get('/api/v1/coin',async(req,res)=>{
+ res.set('Cache-Control','no-store')
+ if(!coinLooks(ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
+ try{res.json({...await coin.state(),access:coinAccess(countryOf(req),hosted)})}catch(e){sorry(res,e)}
+})
+app.post('/api/v1/coin/quote',async(req,res)=>{
+ res.set('Cache-Control','no-store')
+ const {side,amount}=req.body,gate=coinAccess(countryOf(req),hosted)
+ if(side==='buy'&&!gate.buy)return res.status(403).json({error:gate.why})
+ if(!mayQuote(ipKey(req.ip)))return res.status(429).json({error:'Too many requests. Wait a minute'})
+ try{res.json(await coin.quote({side,amount}))}catch(e){sorry(res,e)}
+})
 function sorry(res,e){
  const status=e instanceof Conflict?409:e.status||500
  if(status===500)log.error(e)
@@ -129,6 +144,7 @@ const wallet=(run,pace)=>async(req,res)=>{
  if(!pace(address))return res.status(429).json({error:'Too many requests. Wait a minute'})
  try{res.json(await run(address,req.body||{},req))}catch(e){sorry(res,e)}
 }
+app.get('/api/v1/coin/wallet',wallet(address=>coin.holdings(address),deskLooks))
 app.get('/api/v1/desk',wallet(address=>({trading:desk.trades(address),orders:desk.list(address)}),deskLooks))
 app.get('/api/v1/desk/holdings',wallet(address=>desk.holdings(address),deskPace))
 app.get('/api/v1/desk/orders/:id',wallet((address,_,req)=>desk.update(address,req.params.id),deskLooks))
@@ -195,8 +211,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const file=process.env.DB_FILE||here('./data/merovant.db')
  const rpcs=(process.env.ETH_RPC||'').split(',').map(s=>s.trim()).filter(Boolean)
  const {on,only,wrong}=traders(process.env.TOKEN_TRADING),swap=createSwap({trading:on,kyberKey:process.env.KYBER_KEY||'',...(rpcs.length?{rpcs}:{})})
+ // The contract address of the project's token. Empty until the launch: the page then shows the curve with its buttons off.
+ const coin=createCoin({address:process.env.COIN_ADDRESS?.trim()||'',...(process.env.COIN_RPC?.trim()?{rpcs:process.env.COIN_RPC.split(',').map(s=>s.trim()).filter(Boolean)}:{})})
  const talk=chatSettings()
- const {app,store,runner,desk,sweep,look,origin,pulse}=createApp({port,file,publicOrigin:process.env.PUBLIC_ORIGIN,swap,only,chat:talk})
+ const {app,store,runner,desk,sweep,look,origin,pulse}=createApp({port,file,publicOrigin:process.env.PUBLIC_ORIGIN,swap,coin,only,chat:talk})
  swap.warm()
  const backups=createBackups({store,dir:join(dirname(file),'backups')})
  pulse.backup=backups.fresh
@@ -204,7 +222,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const tick=async()=>{const r=await runner.tick();if(r&&!r.error)pulse.beat=Date.now()}
  const server=app.listen(port,process.env.HOST||'127.0.0.1',e=>{
   if(e){console.error(e.code==='EADDRINUSE'?'Port '+port+' is busy. Stop the other server or set PORT.':e);process.exit(1)}
-  console.log(origin);console.log('Real orders: '+(wrong?'off, TOKEN_TRADING could not be read':!on?'off':only?'only for '+only.size+(only.size===1?' wallet':' wallets'):'on for everyone'));console.log('Chat: '+(talk.apiKey?talk.model+', up to $'+talk.dailyUsd+' a day':'off, no ANTHROPIC_API_KEY'));tick();backups.run()
+  console.log(origin);console.log('Real orders: '+(wrong?'off, TOKEN_TRADING could not be read':!on?'off':only?'only for '+only.size+(only.size===1?' wallet':' wallets'):'on for everyone'));console.log('Chat: '+(talk.apiKey?talk.model+', up to $'+talk.dailyUsd+' a day':'off, no ANTHROPIC_API_KEY'));console.log('Token: '+(coin.live?'on':'off, no COIN_ADDRESS'));tick();backups.run()
  })
  const timers=[setInterval(tick,60000),setInterval(sweep,60000),setInterval(look,60000),setInterval(()=>desk.sweep().catch(e=>console.error('orders',e.message)),60000),setInterval(backups.run,3600000)]
  for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{timers.forEach(clearInterval);server.close(()=>{store.close();process.exit()});server.closeAllConnections()})

@@ -69,9 +69,16 @@ ${first?`<div class="lead"><dd><button data-pick="${esc(first.symbol)}" aria-lab
  drawFacade();drawTrade()
 })()
 ;(()=>{ // A direct link to a block below Explore: hold it in place while the lists above are still filling.
- const target=['#equities','#activity','#connect'].includes(location.hash)&&document.querySelector(location.hash)
+ const target=['#token','#equities','#activity','#connect'].includes(location.hash)&&document.querySelector(location.hash)
  if(!target)return
  const hold=new ResizeObserver(()=>target.scrollIntoView({behavior:'instant'})),stop=()=>hold.disconnect()
  hold.observe($('explore'));setTimeout(stop,4000)
  for(const e of ['wheel','touchstart','keydown','pointerdown','hashchange'])addEventListener(e,stop,{once:true,passive:true})
+})()
+
+;(()=>{ // Phone only: the button that opens the folded tables of its block.
+ document.querySelectorAll('.unfold').forEach(b=>b.onclick=()=>{
+  const shut=b.closest('#wall,.observatory').classList.toggle('folded')
+  b.setAttribute('aria-expanded',String(!shut));b.textContent=shut?b.dataset.more:b.dataset.less
+ })
 })()

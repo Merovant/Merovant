@@ -33,6 +33,8 @@ With `PUBLIC_ORIGIN` set, the site answers only to that host name, so `http://12
 | `DB_FILE` | `data/merovant.db` | Database file |
 | `TOKEN_TRADING` | off | Orders for tokenized stocks. Without it the site only shows prices. Wallet addresses separated by commas open them to those wallets only, so you can try your own first. `1` opens them to everyone. A mistyped value leaves them off, and the log says so at the start. Behind any proxy but Cloudflare no order is accepted, because the country is unknown. The `Caddyfile` here removes the country header, since a visitor could write it. If Cloudflare stands in front, keep the header for its addresses only. Read [QUOTES.md](QUOTES.md#before-you-switch-real-orders-on) first |
 | `ETH_RPC` | five public nodes | Your Ethereum nodes, separated by commas. An address with a key in it is a secret: keep it in the environment, not in the code |
+| `COIN_ADDRESS` | none | A token launched through Pons v3 in a pair with ETH. Without it the token block has no live price and its buttons are off. `public/index.html` and `public/coin.js` name MRVT, so change them for a token of your own |
+| `COIN_RPC` | public node | Your Robinhood Chain nodes, separated by commas. An address with a key in it is a secret |
 | `KYBER_KEY` | none | A KyberSwap API key. Without it the server asks the public service, at most 12 requests in 10 seconds for everyone together. A secret: environment only |
 | `ANTHROPIC_API_KEY` | none | Turns on the chat with Claude. You pay Anthropic for every answer. A secret: environment only |
 | `CHAT_MODEL` | `claude-opus-5-6` | The model of the chat. `claude-sonnet-5-6` and `claude-haiku-5-5` cost less |

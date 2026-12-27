@@ -22,8 +22,8 @@
 
 #home main{position:relative;margin:0 0 0 6.5%;padding-top:clamp(26px,5.4svh,58px);width:min(66%,1180px);animation:none}
 #home main>*{animation:none}
-#home h1{margin:0;font:400 clamp(100px,min(11.2cqw,20svh),236px)/.86 var(--display);letter-spacing:-.035em;white-space:nowrap;text-indent:-.03em}
-#home h1 em{display:block;margin-top:.3em;font-size:.44em;line-height:1;letter-spacing:-.02em;color:#3d5434;text-indent:0;animation:none}
+#home h1{margin:0;font:400 clamp(84px,min(9.6cqw,16.5svh),204px)/.88 var(--display);letter-spacing:-.035em;white-space:nowrap;text-indent:-.03em}
+#home h1 em{display:block;margin-top:.12em;font-size:.72em;line-height:1;letter-spacing:-.02em;color:#3d5434;text-indent:0;animation:none}
 .evening h1 em{color:#ffd88c!important}
 #home main p{max-width:27em;margin-top:clamp(16px,2.6svh,28px);font-size:clamp(17px,1.35cqw,22px);line-height:1.5}
 #home main .actions{margin-top:clamp(18px,3.2svh,36px);gap:14px;flex-wrap:wrap}
@@ -228,7 +228,7 @@
 #home{--band:auto;height:auto;display:flex;flex-direction:column}
 #home main{width:auto;margin:0;padding:18px 6% 0;order:0;z-index:1}
 #home h1{font-size:clamp(56px,17.4cqw,132px)}
-#home h1 em{white-space:normal;font-size:.56em;max-width:9.6em}
+#home h1 em{white-space:normal;font-size:.72em}
 #home main p{font-size:16px;margin-top:10px}
 #home main .actions{gap:8px 10px;margin-top:14px}
 #home .actions a{padding:0 15px;font-size:15px;min-height:48px;gap:8px}
@@ -320,3 +320,13 @@
 .leafRow .ico{width:22px;height:22px;color:#745621}
 @media(max-width:1180px){#feed{padding-right:16px;background:linear-gradient(90deg,transparent 96px,#b2564b66 96px 97px,transparent 97px)}.leafRow{grid-template-columns:96px minmax(0,1fr) 170px}}
 @media(max-width:850px){#feed{background:linear-gradient(90deg,transparent 58px,#b2564b66 58px 59px,transparent 59px)}.leafRow{grid-template-columns:58px minmax(0,1fr);gap:5px 0;padding:13px 0}.leafRow .no{padding-left:18px;grid-row:1/3}.leafRow .deed{padding:0 0 0 14px}.leafRow .by{grid-column:2;padding-left:14px}}
+
+/* On a phone the second-row tables of Explore wait behind a button. Nothing is removed. */
+.unfold{display:none}
+@media(max-width:850px){
+.unfold{display:flex;width:100%;min-height:52px;margin:22px 0;padding:0 16px;border:1px solid var(--brass);border-radius:0;font:400 21px var(--display);color:inherit}
+.wall .hall{display:flex;flex-direction:column}.hall>*{min-width:0}.hall .board{order:1}.hall .unfold{order:2}.hall #indexes{order:3}.hall #ledger{order:4;margin-top:34px}.hall .wallFoot{order:5}
+.folded :is(#indexes,#ledger,.history){display:none}
+#liveFunds .blank :is(.arch,.leaders){display:none}
+}
+.sitefoot .copyright span a{display:inline;min-height:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}

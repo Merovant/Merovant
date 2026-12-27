@@ -1,0 +1,65 @@
+#coinAgree+span a{font:inherit;display:inline;text-decoration:underline}
+/* The project's token: a paper ticket next to the night view with its price curve. */
+#token{position:relative;display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.72fr);gap:clamp(28px,4vw,72px);padding:58px 6.5%;align-items:stretch;background:#dfe1d0 var(--grain);--line:#25362638;color:#202f23}
+#token h2{margin:0;font:400 clamp(44px,4vw,66px)/.95 var(--display)!important;letter-spacing:-.025em;animation:none;overflow-wrap:anywhere}
+#token p{max-width:none}
+.coinAt{margin:10px 0 14px;font-size:14px;line-height:1.45;color:#4c5a4c;overflow-wrap:anywhere}
+.coinAt a{display:inline;font:13px Jet,monospace;text-decoration:underline;text-underline-offset:3px}
+#coinSides{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--brassDeep)}
+#coinSides button{min-height:46px;font:500 15px Inter,sans-serif}
+#coinSides button+button{border-left:1px solid var(--brassDeep)}
+#coinSides button[aria-pressed=true]{background:var(--pine);color:#fff6df}
+#coinForm{display:block;border:0}
+.coinField{display:flex;align-items:center;gap:10px;margin-top:12px;height:56px;padding:0 14px;border:1px solid var(--brassDeep);background:#fffdf6}
+.coinField:focus-within{outline:2px solid #745621;outline-offset:2px}
+#coinForm .coinField input{flex:1;min-width:0;height:100%;padding:0;margin:0;border:0;outline:0!important;font:500 22px Jet,monospace;letter-spacing:-.03em}
+.coinField input:disabled{opacity:.5}
+#coinUnit{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px Jet,monospace;color:#4c5a4c}
+#coinMax{min-height:44px;padding:0 6px;font:600 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.coinUnder{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;font-size:14px;color:#4c5a4c}
+#coinSlip select{height:44px;margin-left:6px;padding:0 4px;border:0;border-bottom:1px solid var(--brassDeep);border-radius:0;background:none;color:inherit;font:14px Jet,monospace}
+:is(#coinSlip,#coinMax,#coinHeld)[hidden]{display:none}
+#coinGet .line,#coinReview .line{display:flex;justify-content:space-between;gap:14px;min-height:35px;align-items:center;margin:0;border-bottom:1px dotted #74562199;font-size:15px}
+#coinGet .line span:last-child,#coinReview .line span:last-child{font:14px Jet,monospace;text-align:right;overflow-wrap:anywhere}
+#token .tokenNote{font-size:14px;line-height:1.5;margin:12px 0 4px;padding:11px 14px;border-left:3px solid var(--brassDeep);background:#b28a4622}
+#token .tokenNote.stop{border-color:#a0392b;background:#a0392b17}
+#coinNote{margin:12px 0;font-size:14.5px;line-height:1.5}
+#coinGo{width:100%;min-height:54px;border-radius:0;border:1px solid var(--brassDeep);outline:1px solid #e4c99066;outline-offset:-5px;color:#fff6df;font-size:16px}
+#coinGo:disabled{background:#5d6a5c;cursor:not-allowed;transform:none}
+.coinRisk{margin-top:12px;font-size:13px;line-height:1.5;color:#4c5a4c}
+.coinRisk a{display:inline;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.coinView{display:flex;flex-direction:column;min-width:0;background:#0b1a1e;color:#f7f1df;border:2px solid var(--brassDeep);outline:1px solid #b28a4680;outline-offset:5px}
+.coinScene{position:relative;flex:1;min-height:400px;overflow:hidden}
+.coinScene:before{content:'';position:absolute;inset:0;background:linear-gradient(#0b1a1e00 45%,#0b1a1ee6 96%),linear-gradient(90deg,#0b1a1e99,#0b1a1e00 62%),linear-gradient(#2c6a80,#3a7d80),url(tower.webp) 78% 22%/cover no-repeat;background-blend-mode:normal,normal,multiply,normal;filter:brightness(.92)}
+#coinCurve{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#coinCurve path{vector-effect:non-scaling-stroke}
+#coinCurve .iron{stroke:#e4c990;stroke-width:1;opacity:.28}
+#coinCurve .all{stroke:#fff6df;stroke-width:1.8;stroke-dasharray:3 6;opacity:.9}
+#coinCurve .shade{fill:#ffcf7a;opacity:.2}
+#coinCurve .line{stroke:#ffdc94;stroke-width:3.4;stroke-linejoin:round}
+#coinCurve .look{stroke:#fff6df;stroke-width:1;opacity:.6}
+#coinLabels{position:absolute;inset:0;font:13px Jet,monospace;color:#fff6df;pointer-events:none}
+#coinLabels>*{position:absolute}
+#coinLabels i{width:13px;height:13px;margin:-6.5px;background:#ffdc94;border:2px solid #0b1a1e;transform:rotate(45deg)}
+#coinLabels i.peek{background:#0b1a1e;border-color:#fff6df;border-radius:50%}
+#coinLabels b{transform:translate(4px,-46px);padding:3px 7px;background:#0b1a1ee0;font:600 13px Jet,monospace;color:#ffdc94}
+#coinLabels b.left{transform:translate(calc(-100% - 14px),-30px)}
+#coinLabels .step{left:4%;transform:translateY(-110%);opacity:.85}
+#coinLabels .far{left:auto;right:4%}
+#coinLabels .date{left:4%;bottom:14px}#coinLabels .till{left:auto;right:4%}
+.coinLooker{display:grid;gap:2px;padding:10px 4% 12px;border-top:1px solid #e4c99055}
+.coinLooker input{width:100%;height:44px;margin:0;padding:0;accent-color:#e4c990;cursor:ew-resize}
+#coinSaid{font:14px/1.45 Jet,monospace;letter-spacing:-.02em;min-height:2.9em}
+#coinFigures{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:1px solid #e4c99055}
+#coinFigures div{padding:14px 16px;min-width:0}#coinFigures div+div{border-left:1px solid #ffffff26}
+#coinFigures dt{font:italic 19px var(--display);color:#e4c990}
+#coinFigures dd{margin:3px 0 0;font:500 17px Jet,monospace;letter-spacing:-.04em;overflow-wrap:anywhere}
+#coinFigures .sub{font:13px/1.4 Inter,sans-serif;letter-spacing:0;color:#cfd6c6}
+#token .coinView :focus-visible{outline:2px solid #ffe9b8!important;outline-offset:-2px}
+#token .specimen :focus-visible{outline:2px solid #745621!important;outline-offset:2px}
+@media(max-width:940px){
+.coinAt a{font-size:12px;letter-spacing:-.04em}
+#token{display:flex;flex-direction:column;padding:52px 5%}
+.coinScene{min-height:330px}
+#coinFigures{grid-template-columns:1fr 1fr}#coinFigures div:nth-child(3){border-left:0}#coinFigures div:nth-child(n+3){border-top:1px solid #ffffff26}
+}

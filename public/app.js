@@ -51,6 +51,7 @@ function refreshViews(){
  if(location.hash==='#control')controlView()
  if(location.hash==='#mcp')agentsView()
  if(location.hash==='#portfolio')portfolio()
+ loadHeld().then(drawTicket)
  forgetReal();tokenDesk.info=null // who may place real orders depends on the wallet
  if(!$('landing').hidden)liveList()
  if(location.hash.startsWith('#trade'))ticket()

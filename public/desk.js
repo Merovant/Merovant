@@ -81,8 +81,8 @@ function route(){
  if(!standalone)liveList()
  if(doc)ws.innerHTML=renderDoc(view)
  if(standalone)window.scrollTo({top:0,behavior:'instant'})
- else if(['home','explore','live','catalog','activity','equities'].includes(view))$(view).scrollIntoView()
- document.title='Merovant · '+(doc?pages[view][0]:view==='trade'?active+' Trade':view==='portfolio'?'Portfolio':view==='build'?'Build':view==='control'?'Control':view==='fund'?'Fund':view==='mcp'?'AI agents':'Agentic funds')
+ else if(['home','explore','live','catalog','activity','equities','token'].includes(view))$(view).scrollIntoView()
+ document.title='Merovant · '+(doc?pages[view][0]:view==='trade'?active+' Trade':view==='portfolio'?'Portfolio':view==='build'?'Build':view==='control'?'Control':view==='fund'?'Fund':view==='mcp'?'AI agents':'Your AI writes the order, you sign it')
 }
 // New share prices: the lists on Explore and the chart follow, the order form is never touched while somebody types.
 window.syncDesk=()=>{

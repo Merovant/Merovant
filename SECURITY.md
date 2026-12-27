@@ -26,6 +26,8 @@ The server never holds money or a wallet key. But a person signs orders that thi
 | A prepared order is wrong or tampered with | The browser compares contract, tokens, amount, receiver and minimum with what the person chose, and the allowance too. The server accepts only the owner's signature under the exact text it wrote | `public/orders.js`, `server/desk.mjs` | `desk.test.mjs` |
 | An order is sent twice | Written down before it is sent, and looked up by its number if the answer is lost | `server/desk.mjs` | `desk.test.mjs` |
 | An order from a closed country | The country comes from Cloudflare. An unknown one is closed. Cancelling always works | `access` in `server/desk.mjs` | `desk.test.mjs` |
+| A token trade goes to a wrong contract | The router, Permit2 and the network are fixed in the page, the pool comes from the server. The allowance covers the exact amount, and a trade below the minimum does not happen | `public/coin.js` | `coin.test.mjs` |
+| Buying the token from a closed country | The country comes from Cloudflare. An unknown one is closed. Selling and burning always work | `coinAccess` in `server/coin.mjs` | `coin.test.mjs` |
 | A copycat token | Name, decimals and proxy beacon are checked on chain | `server/swap.mjs` | `swap.test.mjs` |
 | An order at an absurd price | Refused when the price or the limit is more than 5% worse than fair | `server/swap.mjs`, `server/desk.mjs` | `swap.test.mjs`, `desk.test.mjs` |
 | An agent spends real money | It can only write a proposal. Signing, sending and cancelling take the owner's wallet, and agent keys do not open those routes | `server/mcp.mjs`, `server.mjs` | `desk.test.mjs`, `swap.test.mjs` |

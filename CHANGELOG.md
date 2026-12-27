@@ -1,5 +1,12 @@
 # Changelog
 
+## After 4.0.0, 27 December 2026
+
+- A block for the project's token, MRVT (`0xc8a35799AC1d97de0cDbd4712E465d77707d21E6` on Robinhood Chain): price curve, buying, selling and burning in the person's own wallet. A server shows live figures only with `COIN_ADDRESS` set.
+- The address of the token is in the page itself, so readers without scripts see it too.
+- Desktop Chrome no longer freezes on the home page. A slowly turning ring in Explore hung its compositor, so it now stands still.
+- A clearer first screen, "Connect your AI" next to "Buy stocks", and a shorter home page on phones.
+
 ## 4.0.0
 
 What the code in this version does.

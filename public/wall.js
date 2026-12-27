@@ -132,7 +132,7 @@
 
  /* ---- The board ---- */
  const orders={move:(a,b)=>(b[span]??-1e9)-(a[span]??-1e9),volume:(a,b)=>(b.volume||0)-(a.volume||0),name:(a,b)=>a.symbol<b.symbol?-1:1}
- const phone=matchMedia('(max-width:600px)')
+ const phone=matchMedia('(max-width:600px)'),SHOWN=6
  const cell=q=>{
   const others=Object.keys(NAMES).filter(k=>k!==span),p=q[span]
   const label=`${q.symbol}, ${q.name}, $${num(q.price)}, ${Object.entries(NAMES).map(([k,n])=>n+' '+pc(q[k])).join(', ')}${q.cached?', saved '+utc(q.time):''}. Show candles`
@@ -142,9 +142,9 @@
   const host=$('tiles')
   document.querySelectorAll('[data-span]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.span===span)))
   document.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.order===order)))
-  if(!wall){if(!host.childElementCount)host.innerHTML='<span class="tile empty"></span>'.repeat(phone.matches?12:40);return}
-  const list=wall.stocks.filter(q=>!sector||q.sector===sector).sort(orders[order]),cut=phone.matches&&!all&&list.length>12
-  const shown=cut?list.slice(0,12):list,top=Math.max(...wall.stocks.map(q=>Math.abs(q[span]||0)))||1
+  if(!wall){if(!host.childElementCount)host.innerHTML='<span class="tile empty"></span>'.repeat(phone.matches?SHOWN:40);return}
+  const list=wall.stocks.filter(q=>!sector||q.sector===sector).sort(orders[order]),cut=phone.matches&&!all&&list.length>SHOWN
+  const shown=cut?list.slice(0,SHOWN):list,top=Math.max(...wall.stocks.map(q=>Math.abs(q[span]||0)))||1
   const kept=new Map([...host.querySelectorAll('[data-pick]')].map(b=>[b.dataset.pick,b])),active=document.activeElement
   host.querySelectorAll('.empty').forEach(e=>e.remove())
   shown.forEach((q,i)=>{

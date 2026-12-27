@@ -116,7 +116,8 @@ header nav.open .selected span:after{content:' ◂';color:var(--rule)}
 .limb svg:not(.ico){position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .orbit{opacity:.78;-webkit-mask-image:linear-gradient(transparent 28%,#000 37%);mask-image:linear-gradient(transparent 28%,#000 37%)}
 #degrees{font:9px Jet,monospace}
-.vernier{opacity:.8;animation:rotateRing 260s linear infinite}
+/* Still on purpose: turning this ring hung the compositor of desktop Chrome 159, and the page froze seconds after opening. */
+.vernier{opacity:.8}
 .alidade{position:absolute;left:50%;top:50%;width:44%;height:1px;transform-origin:0 50%;transform:rotate(var(--aim));transition:transform 1.1s cubic-bezier(.5,0,.2,1);background:linear-gradient(90deg,transparent 24%,var(--brass) 24% var(--reach,100%),transparent var(--reach,100%))}
 .level .alidade{--reach:60%}
 .alidade:before{content:'';position:absolute;left:44%;top:-6px;width:9%;height:13px;border:1px solid var(--brass);border-width:1px 0}
@@ -160,7 +161,6 @@ header nav.open .selected span:after{content:' ◂';color:var(--rule)}
 @keyframes limbIn{from{opacity:0;transform:scale(1.18)}}
 @keyframes lightUp{from{opacity:0;transform:scale(.3)}}
 @keyframes sightIn{from{opacity:0}}
-.lake:not(.onScreen) .vernier,body:has(dialog[open]) .vernier{animation-play-state:paused}
 
 /* ---------- The instruments ---------- */
 .observatory{padding:0 4% 90px;background:linear-gradient(#070f12,#0b1a1e 45%,#0e2023);--line:#f3e3bb2e}

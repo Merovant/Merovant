@@ -10,5 +10,6 @@
 | Company logos | Not included, in the screenshots either. Stocks get a drawn seal. `public/logos.js` explains how to add your own |
 | Token prices | Requested from CoW Protocol, KyberSwap and public Ethereum nodes when someone opens Trade or calls `token_quote`. Their own terms apply |
 | Orders | Signed by the visitor and filled by CoW Protocol, if the operator turned them on. Its terms apply |
+| MRVT | Launched through Pons on Robinhood Chain and traded in a Uniswap pool. Their own terms and country limits apply |
 | Stock tokens | Issued by Ondo, which has no connection with Merovant. Its terms and country limits apply to holders |
 | npm packages | Not copied here, `npm ci` downloads them. All use MIT, ISC, BSD, Apache-2.0, 0BSD or Unlicense terms, listed in `package-lock.json` |

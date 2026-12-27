@@ -9,6 +9,8 @@ services:
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN, for example https://your.domain}
       TOKEN_TRADING: ${TOKEN_TRADING:-0}
       ETH_RPC: ${ETH_RPC:-}
+      COIN_ADDRESS: ${COIN_ADDRESS:-}
+      COIN_RPC: ${COIN_RPC:-}
       KYBER_KEY: ${KYBER_KEY:-}
       # The chat with Claude. Without a key it is off. Keep the key in deploy/.env, never in this file.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
