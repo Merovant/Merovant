@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.0.0, 27 December 2026
+
+- Cards in the chat: eight tools draw their answer inside AI clients that support MCP Apps (`io.modelcontextprotocol/ui`). Other clients get the same text as before. A card loads only fonts, only from the server it came from, and its buttons only read prices. Checked in a small client of our own under the default policy of the specification, not yet inside Claude or another product.
+- The MCP page opens with a dial of all 47 tools. Turn it, run a tool on the spot, or copy a sentence for your own AI. A field lights up when somebody calls that tool over MCP from outside the site.
+- Three new tools, all without a key: `buy_check`, `burn_preview` and `server_pulse`. 32 tools without a key now, 47 with every permission.
+- `/api/v1/mcp/pulse` counts calls by tool name since the last start, in memory. It holds no visitor data and leaves out the tools about a person's own funds.
+- The page shows the setup without a key first to people without a wallet, adds Gemini CLI, and links that open Cursor and VS Code.
+- Fixed: leaving the MCP page and coming back could show it without its console.
+
 ## 5.0.0, 27 December 2026
 
 - 19 new MCP tools, all without a key: the cost of getting out again (`round_trip`), the price by order size, mixes of stocks, a trading calendar, tools for developers (`token_contract`, `preview_order`, `check_rules`) and six about MRVT. 29 tools without a key now, 44 with every permission.

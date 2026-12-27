@@ -59,7 +59,8 @@ app.use((req,res,next)=>{
   req.outside=true
   return next()
  }
- if(req.headers.origin&&req.headers.origin!==origin){
+ // The fonts are open to all: a card inside an AI client has no address of its own and asks for them from outside.
+ if(req.headers.origin&&req.headers.origin!==origin&&!(req.method==='GET'&&/^\/[\w-]+\.woff2$/.test(req.path))){
   // An AI client may send its own Origin. It gets MCP with a key, never the visitor's cookie session.
   if(!hosted||req.method!=='POST'||req.path!=='/mcp')return res.sendStatus(403)
   req.outside=true
@@ -69,7 +70,7 @@ app.use((req,res,next)=>{
 })
 app.get('/skill/merovant/SKILL.md',(_,res)=>res.set('Cache-Control','no-cache').type('text/plain').send(SKILL))
 app.get('/skill/merovant.zip',(_,res)=>res.set('Cache-Control','no-cache').attachment('merovant.zip').send(SKILL_ZIP))
-app.use(express.json({limit:'32kb'}),express.static(here('./public'),{setHeaders:(res,file)=>res.set('Cache-Control',/\.(webp|png|svg|woff2)$/.test(file)?'public, max-age=604800':'no-cache')}))
+app.use(express.json({limit:'32kb'}),express.static(here('./public'),{setHeaders:(res,file)=>{res.set('Cache-Control',/\.(webp|png|svg|woff2)$/.test(file)?'public, max-age=604800':'no-cache');if(file.endsWith('.woff2'))res.set('Access-Control-Allow-Origin','*')}}))
 app.get('/api/markets',async(req,res)=>res.set('Cache-Control','no-store').json(await quotes()))
 app.get('/api/v1/wall',async(req,res)=>{
  const data=await wall()
@@ -85,6 +86,7 @@ const share=poolShare(now),mcp=mcpHandler({store,quotes,wall,swap,coin,desk,rada
 app.post('/mcp',mcp)
 // A person who opens the address in a browser gets the page that explains it. A client that asks for a stream learns there is none.
 app.all('/mcp',(req,res)=>['GET','HEAD'].includes(req.method)&&/text\/html/.test(req.headers.accept||'')?res.redirect(302,'/#mcp'):res.set('Allow','POST').sendStatus(405))
+app.get('/api/v1/mcp/pulse',(_,res)=>res.set('Cache-Control','no-store').json(mcp.pulse()))
 app.get('/llms.txt',(_,res)=>res.set('Cache-Control','no-cache').type('text/plain').send(llms(origin)))
 const random=()=>randomBytes(24).toString('hex'),pending=new Map(),challenges=bucket(30,60000,now),proofs=bucket(30,60000,now)
 // A second cookie ties a sign-in text to the browser that asked for it. A text signed for somebody else's browser is worth nothing there.

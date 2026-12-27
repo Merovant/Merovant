@@ -102,3 +102,4 @@
 #panel #status:empty{display:none}
 .keyChoice{margin-bottom:8px}
 .clients button:disabled{opacity:.5;cursor:default}
+.quickLink{display:inline-flex;align-items:center;margin-left:8px;text-decoration:none;border:1px solid #745621;color:inherit}

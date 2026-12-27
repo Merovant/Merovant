@@ -50,6 +50,9 @@ You connect a wallet and create a key on the MCP page. It lasts 7, 30 or 90 days
 | `mrvt_curve` | | The MRVT price at a given share bought. Arithmetic, not a forecast |
 | `mrvt_sell_quote` | | What selling MRVT would return in ETH |
 | `check_burn` | | Whether a transaction really burned MRVT |
+| `burn_preview` | | What burning an amount of MRVT would change. Arithmetic, nothing is sent |
+| `buy_check` | | Price, way back, opening hours and usual daily move before buying, in one answer |
+| `server_pulse` | | Which tools are called on this server, by name and number only |
 | `trading_day` | | Every stock on one day of the past month |
 | `fund_rules` | | How rules and limits work, templates |
 | `my_access` | | The permissions of this key |
@@ -71,7 +74,11 @@ You connect a wallet and create a key on the MCP page. It lasts 7, 30 or 90 days
 
 How orders work is in [QUOTES.md](QUOTES.md#from-a-quote-to-an-order). Watches are not offered to keys tied to one fund.
 
-The prompts `start`, `design_fund`, `before_i_buy` and `test_a_mix` are for everyone. With a key come `review_fund` and `morning` (read) and `review_stocks` (propose). There is one resource, `merovant://skill`.
+The prompts `start`, `design_fund`, `before_i_buy` and `test_a_mix` are for everyone. With a key come `review_fund` and `morning` (read) and `review_stocks` (propose). The guide for agents is the resource `merovant://skill`.
+
+## Cards
+
+`token_quote`, `round_trip`, `buy_check`, `compare_tokens`, `token_radar`, `moves_together`, `mrvt_ledger` and `burn_preview` carry `_meta.ui.resourceUri`, a `ui://merovant/…` page of type `text/html;profile=mcp-app`. A client that supports MCP Apps shows it next to the answer. The page gets the answer by message, loads fonts from this server and calls no address by itself. Its buttons ask the client to run another reading tool or to open the site. The code is [`server/cards.mjs`](../server/cards.mjs), [`public/cards.js`](../public/cards.js) and [`public/card-bridge.js`](../public/card-bridge.js).
 
 Each key gets 120 requests, 20 changes and 15 token quotes a minute. You see the last 40 calls of your agents on the MCP page. The journal is kept for 30 days.
 

@@ -1,0 +1,46 @@
+/* The instrument on the MCP page: the dial on the left, the plate of the chosen tool on the right. */
+.dialMain{display:grid;grid-template-columns:minmax(0,min(56%,max(500px,100vh - 296px))) minmax(0,1fr);gap:0 34px;align-items:start}
+.dialLeft{position:sticky;top:12px}
+.dialWrap{position:relative;filter:drop-shadow(0 24px 40px #0009)}
+.dialFace{display:block;width:100%;aspect-ratio:1;touch-action:pan-y}
+/* A glint that wanders over the rim. Only a turn of a finished layer, so it costs nothing. */
+.dialSheen{position:absolute;inset:1%;border-radius:50%;pointer-events:none;background:conic-gradient(#fff0 0 8%,#fff6d899 12%,#fff0 16% 52%,#fff6d866 56%,#fff0 60%);-webkit-mask:radial-gradient(closest-side,#0000 95.6%,#000 96% 99%,#0000 99.6%);mask:radial-gradient(closest-side,#0000 95.6%,#000 96% 99%,#0000 99.6%)}
+.dialRight{min-width:0;padding-top:clamp(0px,2.4vw,36px)}
+.dialTurn{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;margin-bottom:16px;border:1px solid #d7b06a99;background:#071316cc}
+#workspace .dialTurn :is(button,select){min-height:48px;border:0;border-radius:0;background:none;color:#ffe9b8;font:15px Inter,sans-serif;width:100%;margin:0}
+#workspace .dialTurn button{font:30px/1 var(--display);padding:0 0 5px}#workspace .dialTurn button:hover{background:#e4c990;color:#14211c}
+#workspace .dialTurn select{padding:0 14px;border-inline:1px solid #d7b06a55}.dialTurn :is(option,optgroup){background:#0b1a1e;color:#f7efdc}
+.dialPlate{border:34px solid transparent;border-image:var(--frameLeaf) 34 fill stretch;color:#1d2c21}
+.dialTags{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-8px 0 12px}
+.dialTags code{font:600 14px/1.4 Jet,monospace;color:#5a3f0f}
+.dialTags span{font:13px/1.4 Inter,sans-serif;padding:3px 10px;border:1px solid}.dialTags .open{color:#1f5b46}.dialTags .locked{color:#745621}
+#workspace .dialPlate h3{margin:0 0 8px;font:400 44px/1.02 var(--display);letter-spacing:-.02em;color:#1d2c21}
+#workspace .dialAbout{margin:0;font-size:16px;line-height:1.5;color:#2c3a2e;max-width:none}
+.dialSay{margin:16px 0 18px;padding:12px 0 0;border-top:1px solid #b28a4677}
+#workspace .dialSay small{display:block;font:13px/1.4 Inter,sans-serif;letter-spacing:0;text-transform:none;color:#5b5237}
+.dialSay q{display:block;margin-top:4px;font:italic 400 24px/1.22 var(--display);color:#4c3408;text-wrap:pretty}
+.dialDo{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:-6px}
+#workspace .agentsStage .dialDo button{min-height:46px;padding:0 20px;border-radius:0;font:15px Inter,sans-serif}
+#workspace .agentsStage .dialDo .solid{background:#203727;color:#fff6df;border:1px solid #b28a46;outline-color:#e4c99066}#workspace .agentsStage .dialDo .solid:hover{background:#2f5039;color:#fff6df}
+#workspace .agentsStage .dialDo .outline{border:1px solid #745621;color:#1d2c21;background:none}#workspace .agentsStage .dialDo .outline:hover{background:#1d2c21;color:#fffdf6}
+.dialAnswer:not(:empty){margin-top:16px}
+#workspace .dialAnswer .mCard{max-width:none}
+#workspace .dialAnswer .mCard :is(p,dt,dd,strong){max-width:none;letter-spacing:0;text-transform:none}
+#workspace .dialAnswer .mCard .mcHead p{margin:6px 0 0;font-size:14px;color:#dfe5d6}
+#workspace .dialAnswer .mCard .mcSay{margin:0 0 18px;font-size:16px;color:#f7efdc}
+#workspace .dialAnswer .mCard .mcNote{margin:0 0 18px;font-size:13px;line-height:1.5;color:#b9c4ba}
+#workspace .dialAnswer .mCard h3{margin:0;font:400 38px/1.02 var(--display);color:#f7efdc}
+#workspace .dialPulse b{font:600 14px/1.5 Inter,sans-serif}
+#workspace .dialPulse{margin:22px 0 0;max-width:none;font-size:14px;line-height:1.5;color:#e9e3d0;text-align:center}
+.dialPulse b{color:#ffd88c;font-weight:600}.dialPulse code{font:14px Jet,monospace;color:#ffe9b8}
+@media(prefers-reduced-motion:no-preference){.dialSheen{animation:dialSheen 26s linear infinite}}
+@keyframes dialSheen{to{transform:rotate(360deg)}}
+@media(max-width:850px){
+.dialMain{grid-template-columns:minmax(0,1fr)}
+/* On a phone the dial is a wheel at the left edge: the names on its right side stay readable. */
+.dialLeft{position:relative;top:0;height:430px;margin:0 -16px;overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 13% 87%,#0000);mask:linear-gradient(#0000,#000 13% 87%,#0000)}
+.dialWrap{position:absolute;width:660px;left:calc(100% - 672px);top:-115px;filter:none}
+.dialRight{padding-top:0}
+#workspace .dialPlate h3{font-size:36px}.dialPlate{border-width:28px}
+#workspace .agentsStage .dialDo button{flex:1 1 auto}
+}

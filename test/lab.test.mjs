@@ -36,9 +36,9 @@ async function boot(t,port){
  t.after(()=>{c.close();server.closeAllConnections();server.close();made.store.close()})
  return {c,use:async(name,args={})=>{const r=await c.callTool({name,arguments:args});let data;try{data=JSON.parse(r.content[0].text)}catch{data=r.content[0].text}return {bad:!!r.isError,data}}}
 }
-test('29 tools without a key, all of them only read',async t=>{
+test('32 tools without a key, all of them only read',async t=>{
  const s=await boot(t,47781),{tools}=await s.c.listTools()
- assert.equal(tools.length,29);assert.ok(tools.every(x=>x.annotations.readOnlyHint&&x.title&&x.title!==x.name));assert.equal(new Set(tools.map(x=>x.title)).size,29)
+ assert.equal(tools.length,32);assert.ok(tools.every(x=>x.annotations.readOnlyHint&&x.title&&x.title!==x.name));assert.equal(new Set(tools.map(x=>x.title)).size,32)
 })
 test('stocks, sectors and mixes',async t=>{
  const s=await boot(t,47782)

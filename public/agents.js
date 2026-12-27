@@ -11,6 +11,7 @@ const CLIENTS={
  Cursor:['Add this to .cursor/mcp.json in your home folder.',k=>JSON.stringify({mcpServers:{merovant:{url:MCP_URL,headers:{Authorization:'Bearer '+k}}}},null,1)],
  'VS Code':['Add this to .vscode/mcp.json. VS Code asks for the key once and keeps it out of the file.',()=>JSON.stringify({inputs:[{type:'promptString',id:'merovant-key',description:'Merovant agent key',password:true}],servers:{merovant:{type:'http',url:MCP_URL,headers:{Authorization:'Bearer ${input:merovant-key}'}}}},null,1)],
  Codex:['Add this to ~/.codex/config.toml.',k=>`[mcp_servers.merovant]\nurl = "${MCP_URL}"\nhttp_headers = { Authorization = "Bearer ${k}" }`],
+ 'Gemini CLI':['Run this in a terminal.',k=>`gemini mcp add --transport http --header "Authorization: Bearer ${k}" merovant ${MCP_URL}`],
  Other:['Any client that supports Streamable HTTP and request headers.',k=>`URL     ${MCP_URL}\nHeader  Authorization: Bearer ${k}`]
 }
 // The same address without a key: public data only, nothing to create first.
@@ -20,7 +21,13 @@ const KEYLESS={
  Cursor:()=>JSON.stringify({mcpServers:{merovant:{url:MCP_URL}}},null,1),
  'VS Code':()=>JSON.stringify({servers:{merovant:{type:'http',url:MCP_URL}}},null,1),
  Codex:()=>`[mcp_servers.merovant]\nurl = "${MCP_URL}"`,
+ 'Gemini CLI':()=>`gemini mcp add --transport http merovant ${MCP_URL}`,
  Other:()=>`URL  ${MCP_URL}`
+}
+// Links these editors open themselves. Only for the address without a key: a key does not belong in a link.
+const QUICK={
+ Cursor:()=>'cursor://anysphere.cursor-deeplink/mcp/install?name=merovant&config='+encodeURIComponent(btoa(JSON.stringify({url:MCP_URL}))),
+ 'VS Code':()=>'vscode:mcp/install?'+encodeURIComponent(JSON.stringify({name:'merovant',type:'http',url:MCP_URL}))
 }
 const SKILL_URL=(local?'http://127.0.0.1:48163':location.origin)+'/skill/merovant'
 const SKILL_SETUP={
@@ -34,8 +41,8 @@ const PHRASES=[
  ['Use Merovant. Design a calm fund with two stocks and tight limits, explain its rules, and ask me before you start it.','Needs Manage'],
  ['Use Merovant. Look at the stocks in my wallet, tell me what they are worth, and write one order for me to sign if I agree.','Needs Orders']
 ]
-let publicUrl=null,freshKey=null,keyless=false,client='Claude Code',skillSystem=/Win/.test(navigator.platform)?'Windows PowerShell':'macOS and Linux'
-let pageTerminal=null,agentCalls=[],refusedOnly=false
+let publicUrl=null,freshKey=null,keyless=null,client='Claude Code',skillSystem=/Win/.test(navigator.platform)?'Windows PowerShell':'macOS and Linux'
+let pageDial=null,pageTerminal=null,agentCalls=[],refusedOnly=false
 async function copyText(button,text){
  const was=button.dataset.label??=button.textContent
  try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{button.textContent='Select the text and copy it'}
@@ -43,13 +50,13 @@ async function copyText(button,text){
 }
 function connectBox(){
  const box=$('connectBox');if(!box)return
- const web=client==='Claude web and phone',free=keyless&&(HOSTED||!web),token=freshKey?.token||'YOUR_KEY',[text,withKey]=CLIENTS[client],make=free?KEYLESS[client]:withKey
+ const web=client==='Claude web and phone',free=(keyless??(!freshKey&&!user.address))&&(HOSTED||!web),token=freshKey?.token||'YOUR_KEY',[text,withKey]=CLIENTS[client],make=free?KEYLESS[client]:withKey
  const hint=!web?(free&&client==='VS Code'?'Add this to .vscode/mcp.json.':free&&client==='Other'?'Any client that supports Streamable HTTP.':text):free?'In Claude open Connectors and add a custom connector with this address. It then works on the phone too.':publicUrl?'In Claude open Connectors, add a custom connector and fill it in like this. It then works on the phone too.':'Claude connects from the cloud, so this computer needs a public address. Run Public.cmd in the project folder, then <button class="linkish" onclick="agentsView()">check again</button>.'
  const credit=free?'Without a key your AI reads the market and token prices. It cannot see your wallet or funds, and it cannot write orders.':HOSTED?'Anyone holding the key can use it until it expires, so treat it like a password. Revoke it below at any time.':web?'The public address opens MCP only, and only with a key. This site stays on your computer. Close the Public.cmd window to switch it off.':'This address works on this computer only.'
  box.innerHTML=`${freshKey?`<div class="newKey" role="status"><strong>Key for ${esc(freshKey.name)}</strong><p>The name appears in receipts. Copy the key now, the site keeps only a fingerprint and cannot show it again.</p><code id="keyText">${esc(freshKey.token)}</code><button class="solid" id="copyKey">Copy key</button></div>`:''}
  <div class="clients keyChoice" role="group" aria-label="Key">${[['With a key',false],['Without a key',true]].map(([t,v])=>`<button aria-pressed="${free===v}" ${v&&web&&!HOSTED?'disabled':''} onclick="keyless=${v};connectBox()">${t}</button>`).join('')}</div>
  <div class="clients" role="group" aria-label="Client">${Object.keys(CLIENTS).map(c=>`<button aria-pressed="${c===client}" onclick="client='${c}';connectBox()">${c}</button>`).join('')}</div>
- <p>${hint}</p><pre id="snippet">${esc(make(token))}</pre><button class="outline" id="copySnippet">Copy</button>
+ <p>${hint}</p><pre id="snippet">${esc(make(token))}</pre><button class="outline" id="copySnippet">Copy</button>${free&&QUICK[client]?` <a class="outline quickLink" href="${esc(QUICK[client]())}">Open in ${client}</a>`:''}
  <p class="credit">${freshKey||free?'':'YOUR_KEY is a placeholder. Create a key first and it is filled in here. '}${credit}</p>`
  $('copySnippet').onclick=e=>copyText(e.target,make(token))
  if(freshKey)$('copyKey').onclick=e=>copyText(e.target,freshKey.token)
@@ -83,31 +90,31 @@ function drawCalls(){
 }
 // The console stays mounted while the rest of the page refreshes, and stops when the page is left.
 function agentsShell(){
- if($('agentsPage'))return
+ if($('agentsPage')&&pageDial)return
  leaveStage()
- ws.innerHTML=`<div id="agentsPage"><div class="agentsStage"><div class="agentsHead"><h2>Your AI, <em>at the console</em></h2>
- <p>Any AI that speaks MCP can read prices here and write orders inside your limits. You sign them. Try the same tools yourself, then connect it.</p><button class="solid" onclick="goStep(1)">Connect your AI <span aria-hidden="true">↓</span></button></div><div class="stageTabs" id="stageTabs" role="group" aria-label="Chat or console" hidden><button id="tabChat">Chat</button><button id="tabConsole">Console</button></div><div id="pageChat" hidden></div><div id="pageTerm"></div></div>
+ ws.innerHTML=`<div id="agentsPage"><div class="agentsStage"><div class="agentsHead"><h2>Your AI, <em>at the dial</em></h2>
+ <p>Every field is something your AI can ask Merovant. Turn the dial, run a tool, then connect your own AI. It writes orders, only you can sign them.</p><button class="solid" onclick="goStep(1)">Connect your AI <span aria-hidden="true">↓</span></button></div><div class="stageTabs" id="stageTabs" role="group" aria-label="Dial, chat or console"><button id="tabDial">Dial</button><button id="tabChat" hidden>Chat</button><button id="tabConsole">Console</button></div><div id="pageDial"></div><div id="pageChat" hidden></div><div id="pageTerm" hidden></div></div>
  <div class="agentsPaper"><div id="agentsBody"><p>Loading…</p></div></div></div>`
+ pageDial=createDial();$('pageDial').append(pageDial.root)
+ $('tabDial').onclick=()=>stage('dial');$('tabConsole').onclick=()=>{stage('console');pageTerminal.focus()}
+ stage('dial')
  pageTerminal=createTerminal();$('pageTerm').append(pageTerminal.root);pageTerminal.greet()
  // The chat shows up only on a server that has it.
  chatStatus().then(s=>{
   if(!s.on||!$('agentsPage')||window.chatBox)return
-  window.chatBox=createChat(s);$('pageChat').append(chatBox.root);$('stageTabs').hidden=false
-  $('tabChat').onclick=()=>{stage(true);chatBox.focus()};$('tabConsole').onclick=()=>{stage(false);pageTerminal.focus()}
-  stage(!consoleAsked)
+  window.chatBox=createChat(s);$('pageChat').append(chatBox.root);$('tabChat').hidden=false
+  $('tabChat').onclick=()=>{stage('chat');chatBox.focus()}
  })
 }
-let consoleAsked=false
-function stage(chat){
- if(!$('stageTabs')||!window.chatBox)return
- $('pageChat').hidden=!chat;$('pageTerm').hidden=chat
- $('tabChat').setAttribute('aria-pressed',String(chat));$('tabConsole').setAttribute('aria-pressed',String(!chat))
+function stage(now){
+ if(!$('stageTabs'))return
+ for(const [name,box,tab] of [['dial','pageDial','tabDial'],['chat','pageChat','tabChat'],['console','pageTerm','tabConsole']]){$(box).hidden=name!==now;$(tab).setAttribute('aria-pressed',String(name===now))}
 }
-function leaveStage(){pageTerminal?.destroy();pageTerminal=null;window.chatBox?.destroy();window.chatBox=null;consoleAsked=false}
+function leaveStage(){pageTerminal?.destroy();pageTerminal=null;window.chatBox?.destroy();window.chatBox=null;pageDial?.destroy();pageDial=null}
 window.useAgentsTerminal=first=>{
  if(location.hash!=='#mcp'||!pageTerminal||!$('agentsPage'))return false
  if(panel.open)panel.close()
- consoleAsked=true;stage(false)
+ stage('console')
  pageTerminal.root.scrollIntoView({block:'center'});pageTerminal.focus();if(first)pageTerminal.run(first)
  return true
 }
@@ -138,7 +145,7 @@ async function agentsView(){
 function drawSteps(){
  const title=(n,t)=>`<h3 tabindex="-1"><b aria-hidden="true">${n}</b>${t}</h3>`
  $('agentsBody').innerHTML=`<ol id="keyPath" aria-label="Four steps"></ol>
- <div class="agentGrid"><section id="step1">${title(1,'Create a key')}
+ <div class="agentGrid"><section id="step1">${title(1,'Create a key')}<p>Only to read prices? Then you need no key, go to step 2.</p>
  <form id="keyForm"><div class="fields"><label for="keyName"><span>Agent name</span><input id="keyName" maxlength="32" required minlength="2" value="My agent"></label>
  <label for="keyFund"><span>Works with</span><select id="keyFund"></select></label>
  <label for="keyDays"><span>Expires after</span><select id="keyDays"><option value="7">7 days</option><option value="30" selected>30 days</option></select></label></div>

@@ -1,0 +1,62 @@
+/* Cards: the answer of a tool. Shared by the site and by the chat of an AI client, so every rule starts from .mCard. */
+.mCard{--brass:#d7b06a;--gold:#ffdf9c;--ink:#f7efdc;--dim:#b9c4ba;--ok:#8fdcb8;--warn:#ffd07a;--stop:#ff9d85;--round:16px;position:relative;box-sizing:border-box;max-width:660px;overflow:hidden;color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;background:linear-gradient(180deg,#0d2024,#081417 70%);border:1px solid var(--brass);-webkit-mask:radial-gradient(circle at 0 0,#0000 var(--round),#000 calc(var(--round) + .6px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--round),#000 calc(var(--round) + .6px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--round),#000 calc(var(--round) + .6px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--round),#000 calc(var(--round) + .6px)) 100% 100%/51% 51% no-repeat;mask:radial-gradient(circle at 0 0,#0000 var(--round),#000 calc(var(--round) + .6px)) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 var(--round),#000 calc(var(--round) + .6px)) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 var(--round),#000 calc(var(--round) + .6px)) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 var(--round),#000 calc(var(--round) + .6px)) 100% 100%/51% 51% no-repeat}
+.mCard *{box-sizing:border-box}
+.mCard:after{content:"";position:absolute;inset:-1px;z-index:2;pointer-events:none;background:radial-gradient(circle at 0 0,#0000 15.5px,var(--brass) 16.5px 17.5px,#0000 18.5px),radial-gradient(circle at 100% 0,#0000 15.5px,var(--brass) 16.5px 17.5px,#0000 18.5px),radial-gradient(circle at 0 100%,#0000 15.5px,var(--brass) 16.5px 17.5px,#0000 18.5px),radial-gradient(circle at 100% 100%,#0000 15.5px,var(--brass) 16.5px 17.5px,#0000 18.5px)}
+.mCard:before{content:"";position:absolute;inset:7px;z-index:2;pointer-events:none;--c:#d7b06a66;background:linear-gradient(var(--c) 0 0) 50% 0/calc(100% - 34px) 1px,linear-gradient(var(--c) 0 0) 50% 100%/calc(100% - 34px) 1px,linear-gradient(var(--c) 0 0) 0 50%/1px calc(100% - 34px),linear-gradient(var(--c) 0 0) 100% 50%/1px calc(100% - 34px);background-repeat:no-repeat}
+.mCard .mcTop{position:relative;padding:28px 30px 20px;background:linear-gradient(180deg,#07131655,#0b1b1f),url(lake-card.webp) 60% 38%/cover}
+.mCard.withLake .mcTop{padding-top:118px}
+.mCard .mcHead{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px}
+.mCard h3{margin:0;font:400 38px/1.02 Instrument,var(--display,Georgia),Georgia,serif;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+.mCard .mcHead p{margin:6px 0 0;font-size:14px;line-height:1.4;color:#dfe5d6}
+.mCard .mcSeal{flex:none;padding:7px 14px;border:1px solid;font:600 13px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;background:#071316cc}
+.mCard .ok{color:var(--ok)}.mCard .warn{color:var(--warn)}.mCard .stop{color:var(--stop)}.mCard .info{color:var(--dim)}
+.mCard .mcBody{padding:18px 30px 6px}
+.mCard .mcBody>*{margin:0 0 18px}
+.mCard .mcPair,.mCard .mcTrip{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px}
+.mCard .mcTrip{gap:10px 22px}
+.mCard .mcBig strong{display:block;font:400 50px/1 Instrument,var(--display,Georgia),Georgia,serif;letter-spacing:-.02em;color:var(--gold)}
+.mCard .mcBig.soft strong{color:#d3dccf}
+.mCard .mcBig span{display:block;margin-top:5px;font-size:13px;color:var(--dim)}
+.mCard .mcArrow{font:400 38px/1.3 Instrument,Georgia,serif;color:var(--brass);align-self:flex-start}
+.mCard .mcSay{font-size:16px;line-height:1.5;color:var(--ink)}.mCard .mcSay:empty{display:none}
+.mCard .mcNote{font-size:13px;line-height:1.5;color:var(--dim)}
+.mCard .mcFacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid #d7b06a40}
+.mCard .mcFacts div{padding:11px 14px;box-shadow:0 0 0 .5px #d7b06a40;min-width:0}
+.mCard .mcFacts dt{font-size:12.5px;color:var(--dim)}.mCard .mcFacts dd{margin:3px 0 0;font:500 15px/1.35 Jet,ui-monospace,monospace;overflow-wrap:anywhere}
+.mCard .mcNeedle{display:block;width:100%;height:auto;overflow:visible}
+.mCard .mcNeedle .mcRail,.mCard .mcNeedle .mcTick{fill:none;stroke:var(--brass);stroke-width:1;opacity:.55}.mCard .mcNeedle .mcStrong{opacity:1;stroke-width:1.4}
+.mCard .mcNeedle text,.mCard .mcRadar text{font:10.5px Jet,ui-monospace,monospace;fill:var(--dim);text-anchor:middle}
+.mCard .mcNeedle .mcHand{fill:var(--gold);stroke:#2a1906;stroke-width:.8;filter:drop-shadow(0 0 7px #ffc86a)}
+.mCard .mcBar{display:block;height:10px;border:1px solid var(--brass);padding:2px}.mCard .mcBar b{display:block;height:100%;background:linear-gradient(90deg,#a97a34,var(--gold));transform-origin:0 50%}
+.mCard .mcBar.bad b{background:linear-gradient(90deg,#96452f,var(--stop))}.mCard .mcBar.cold b{background:linear-gradient(90deg,#2d6f73,#8fd6d2)}
+.mCard .mcRow{display:grid;grid-template-columns:74px 1fr 1fr auto;gap:4px 14px;align-items:baseline;padding:11px 0;border-top:1px solid #d7b06a38;font:14px/1.4 Jet,ui-monospace,monospace}
+.mCard .mcRow:last-child{border-bottom:1px solid #d7b06a38}
+.mCard .mcRow b{font-weight:600;color:var(--gold)}.mCard .mcRow em{font-style:normal;text-align:right}.mCard .mcRow .soft{color:var(--dim)}.mCard .mcRow .wide{grid-column:2/-1;color:var(--dim)}
+.mCard .mcRow .mcNeedle{grid-column:1/-1}.mCard .mcRow.pair{grid-template-columns:1fr auto}.mCard .mcRow.pair .mcBar{grid-column:1/-1}
+.mCard .mcRadar{display:block;width:100%;height:auto}.mCard .mcRadar ellipse{fill:none;stroke:var(--brass);stroke-width:.8;opacity:.5}.mCard .mcRadar text{text-anchor:inherit;fill:var(--ink);font-size:9.5px}.mCard .mcRadar .mcStar{fill:var(--gold)}
+.mCard .mcRadar circle{fill:currentColor}
+.mCard .mcChecks{list-style:none;padding:0}
+.mCard .mcChecks li{display:grid;grid-template-columns:20px 96px minmax(0,1fr);gap:4px 10px;padding:11px 0;border-top:1px solid #d7b06a38}
+.mCard .mcChecks li:last-child{border-bottom:1px solid #d7b06a38}
+.mCard .mcChecks li:before{content:"·";font:600 16px/1.4 Jet,ui-monospace,monospace}.mCard .mcChecks .ok:before{content:"✓"}.mCard .mcChecks .warn:before{content:"!"}.mCard .mcChecks .stop:before{content:"✕"}
+.mCard .mcChecks b{font-weight:600}.mCard .mcChecks span{color:var(--ink)}
+.mCard .mcLights{position:absolute;inset:0 0 auto;width:100%;height:118px}
+.mCard .mcLights circle:not(.halo){fill:#fff6d6}.mCard .mcLights g:not(.mcNew){opacity:.8}.mCard .mcLights .mcNew{scale:1.5;transform-box:fill-box;transform-origin:center}
+.mCard .mcShares{display:flex;gap:3px;height:12px}.mCard .mcShares i{flex:1 1 0;min-width:3px;background:#2f7a7c}.mCard .mcShares .wallets{background:#e9dcb8}.mCard .mcShares .burned{background:#ff9d4a}
+.mCard .mcTable{overflow-x:auto}.mCard table{width:100%;border-collapse:collapse;font:13px/1.45 Jet,ui-monospace,monospace}.mCard :is(th,td){padding:8px 14px 8px 0;text-align:left;border-bottom:1px solid #d7b06a30;color:var(--ink)}.mCard th{font:500 12.5px/1.4 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--dim)}
+.mCard .mcFoot{display:flex;flex-wrap:wrap;gap:10px;padding:0 30px 26px}
+.mCard .mcFoot button{min-height:44px;padding:9px 18px;border:1px solid var(--brass);border-radius:0;background:none;color:var(--gold);font:500 14px/1.3 Inter,ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.mCard .mcFoot button:hover{background:var(--gold);color:#14211c}.mCard .mcFoot button:disabled{opacity:.5;cursor:default}.mCard .mcFoot button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mCard .mcStatus{margin:-14px 30px 24px;font-size:13px;color:var(--dim)}.mCard .mcStatus:empty{display:none}
+.mCard .mcWait{height:3px;margin:0 30px 30px;background:var(--brass);transform-origin:0 50%}
+@media(prefers-reduced-motion:no-preference){
+.mCard .mcWait{animation:mcWait 1.6s ease-in-out infinite}
+.mCard .mcNeedle .mcHand{animation:mcHand .9s cubic-bezier(.2,.9,.25,1) backwards}
+.mCard .mcBar b{animation:mcFill .9s cubic-bezier(.2,.8,.2,1) backwards}
+.mCard .mcLights .mcNew{animation:mcBlink 2.6s ease-in-out infinite}
+}
+@keyframes mcWait{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+@keyframes mcHand{from{opacity:0;translate:0 -14px}}
+@keyframes mcFill{from{transform:scaleX(0)}}
+@keyframes mcBlink{50%{opacity:.45}}
+@media(max-width:480px){.mCard .mcTop{padding:26px 20px 16px}.mCard .mcBody{padding:16px 20px 4px}.mCard .mcFoot{padding:0 20px 24px}.mCard h3{font-size:33px}.mCard .mcBig strong{font-size:42px}.mCard .mcRow{grid-template-columns:56px 1fr auto}.mCard .mcRow>.soft{display:none}.mCard .mcChecks li{grid-template-columns:18px minmax(0,1fr)}.mCard .mcChecks span{grid-column:2}}

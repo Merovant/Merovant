@@ -1,6 +1,6 @@
 // MCP tools about MRVT, the project's own token. They read Robinhood Chain and do sums. None of them trades, and none names a wallet.
 import {z} from 'zod'
-export const MRVT_TITLES={mrvt_ledger:'MRVT in numbers',mrvt_activity:'Latest MRVT trades and burns',mrvt_curve:'The MRVT price curve',mrvt_sell_quote:'What selling MRVT returns',check_burn:'Check an MRVT burn'}
+export const MRVT_TITLES={mrvt_ledger:'MRVT in numbers',mrvt_activity:'Latest MRVT trades and burns',mrvt_curve:'The MRVT price curve',mrvt_sell_quote:'What selling MRVT returns',check_burn:'Check an MRVT burn',burn_preview:'What a burn would change'}
 export const MRVT_LIVE=Object.keys(MRVT_TITLES)
 const RISK='MRVT is a small token and can lose all its value. Nothing here is investment advice.'
 const fail=(status,message)=>{throw Object.assign(Error(message),{status})}
@@ -41,5 +41,13 @@ export function mrvtTools({tool,coin,mayPool,site}){
   const d=book(),found=coin.burn(tx.toLowerCase()),sum=found.reduce((a,x)=>a+x.tokens,0)
   return {canTrade:false,tx,isBurn:!!found.length,...(found.length?{tokens:sum,at:found[0].at}:{}),summary:found.length?'Yes. This transaction burned '+whole(sum)+' MRVT for good.':'No burn of official MRVT in this transaction, as far as the chain is counted.',...age(d),url:'https://robinhoodchain.blockscout.com/tx/'+tx,
    note:'A burn sent in the last minute may not be counted yet.'}
+ })
+ tool('burn_preview','What burning an amount of MRVT would change: the total burned, its share of the supply, and the lights over the lake on the site, one for every 10,000. Arithmetic, nothing is sent. A burn cannot be undone and pays nothing back. Never suggest one.',{amount:z.number().min(1).max(1e9).describe('How many MRVT')},({amount})=>{
+  const d=book(),supply=1e9,after=d.burns.tokens+amount
+  if(after>supply)fail(400,'That is more than what is left of the supply')
+  const pct=n=>+(n/supply*100).toPrecision(4),lights=n=>Math.floor(n/10000)
+  return {canTrade:false,burns:amount,before:{tokens:d.burns.tokens,pctOfSupply:pct(d.burns.tokens),lights:lights(d.burns.tokens)},after:{tokens:after,pctOfSupply:pct(after),lights:lights(after)},
+   summary:'Burning '+whole(amount)+' MRVT would bring the total to '+whole(after)+', '+pct(after)+'% of the supply, and light '+(lights(after)-lights(d.burns.tokens))+' more lights.',...age(d),site:site+'/#token',
+   note:'The tokens would be gone for good, and the one who burns them gets nothing for it. A burn does not promise a higher price. '+RISK}
  })
 }

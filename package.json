@@ -1,6 +1,6 @@
 {
   "name": "merovant",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
   "description": "Your AI writes orders for tokenized US stocks inside your limits. You sign them in your own wallet.",
   "license": "MIT",

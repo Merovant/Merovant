@@ -23,6 +23,7 @@ Call `start_here`. One call returns what this connection may do, whether the mar
 | A company, without its ticker | `find_stock` |
 | The price of a token on Ethereum | `token_quote`, below. `compare_tokens` for 2 to 4 at once |
 | How much they can buy before the price breaks | `price_by_size` |
+| Whether this is a good moment to buy a token | `buy_check`: price, way back, opening hours and the usual daily move in one answer. Its verdict is about the price, never about the stock |
 | What it costs to get out again | `round_trip`: buy and sell straight back, as two quotes |
 | Tokens that cost close to their fair price | `tradable_now`, then `token_quote` for the one that matters |
 | A limit price | `suggest_limit` with the percent the person accepts. Ask for it, do not pick it for them |
@@ -32,6 +33,7 @@ Call `start_here`. One call returns what this connection may do, whether the mar
 | To build on this | `token_contract`, `preview_order`, `check_rules` |
 | Whether an MRVT address is real | `check_mrvt` with the full address |
 | How much MRVT is burned, who holds it, what trades | `mrvt_ledger`, then `mrvt_activity` for single trades |
+| What burning MRVT would change | `burn_preview`. Never suggest a burn: it cannot be undone and pays nothing |
 | Whether an MRVT burn really happened | `check_burn` with the transaction |
 | What selling MRVT returns, or how its price moves | `mrvt_sell_quote`, `mrvt_curve`. The curve is arithmetic, never a forecast |
 | Which tokens are far from their fair price | `token_radar`. It is a memory of the last hours, so confirm one with `token_quote` |
@@ -43,6 +45,10 @@ Call `start_here`. One call returns what this connection may do, whether the mar
 | To know how a fund is doing | Review a fund, below |
 | To know why something happened | `fund_receipts`, and quote the receipt number and its reason |
 | To check nobody edited the record | `verify_receipts` |
+
+## Cards
+
+In clients that support MCP Apps, `token_quote`, `buy_check`, `round_trip`, `compare_tokens`, `token_radar`, `moves_together`, `mrvt_ledger` and `burn_preview` also show the person a card. When they see it, do not repeat the numbers. Say what they mean and what to watch out for. Buttons on a card only read more prices, none of them buys anything.
 
 ## Quote a token
 

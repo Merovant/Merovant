@@ -144,6 +144,18 @@ const COMMANDS={
   if(!(amount>=1))throw new Hint('The amount is a number from 1.','trip NVDA 100')
   return {symbol:tickerOf(a[0]),amountUsdc:amount}
  },show:d=>[head(d.token+', there and back'),line(d.summary),...(d.returnsUsdc===null?[]:[facts([['You pay',dollars(d.paysUsdc)],['You get back',dollars(d.returnsUsdc)],['Lost on the way',dollars(d.lostUsdc)+' ('+d.lostPct+'%)']])]),soft(d.note)]},
+ before:{group:'Market',about:'One check before buying: price, way back, opening hours',eg:'before NVDA 100',tool:'buy_check',args(a){
+  if(!a.length||a.length>2)throw new Hint('Add a ticker and how many USDC you would spend.','before NVDA 100')
+  const amountUsdc=a[1]===undefined?100:Number(a[1])
+  if(!(amountUsdc>0))throw new Hint('The amount is a number above zero.','before NVDA 100')
+  return {symbol:tickerOf(a[0]),amountUsdc}
+ },show:d=>[merovantCard('buy_check',d)]},
+ burnif:{group:'Market',about:'What burning an amount of MRVT would change. Nothing is sent',eg:'burnif 500000',tool:'burn_preview',args(a){
+  const amount=Number(a[0]?.replaceAll(',',''))
+  if(a.length!==1||!(amount>=1))throw new Hint('Add how many MRVT.','burnif 500000')
+  return {amount}
+ },show:d=>[merovantCard('burn_preview',d)]},
+ pulse:{group:'Learn',about:'Which tools AIs call on this server',tool:'server_pulse',args:a=>noArgs(a,'pulse'),show:d=>[merovantCard('server_pulse',{summary:d.summary,note:d.note,tools:Object.entries(d.tools).map(([tool,calls])=>({tool,calls}))})]},
  mrvt:{group:'Market',about:'The official MRVT address, or check one you were sent',eg:'mrvt',tool:'check_mrvt',args(a){
   if(a.length>1)throw new Hint('Paste one address, or nothing.','mrvt')
   return a.length?{address:a[0].slice(0,100)}:{}
