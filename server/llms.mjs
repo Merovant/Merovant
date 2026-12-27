@@ -19,6 +19,15 @@ Orders are real and use real money. No agent can sign, send or cancel one, and M
 - [Connect page](${site}/#mcp): keys, client setup and a console to try the tools
 - [Documentation](${site}/#docs): how orders, funds, receipts and token prices work
 
+## The MRVT token
+
+- Merovant (MRVT) is the project's own token, live since 27 December 2026. It was launched through Pons v3 on Robinhood Chain (chain id 4663).
+- Official contract: 0xc8a35799AC1d97de0cDbd4712E465d77707d21E6
+- The site shows the same address with the price, buying, selling and burning: ${site}/#token
+- Live figures as JSON: ${site}/api/v1/coin
+- It is separate from the stock tokens, and nothing on the site requires it. Every trade pays 4%: 1% to Pons and the creator, and a 3% creator tax.
+- Buying is closed in some places, the EU and the UK included. The token is small and can lose all its value. Pons has published no audit of its contracts, and Merovant has had no external audit.
+
 ## Good to know
 
 - Stock prices come from Yahoo Finance and may be delayed.

@@ -92,7 +92,7 @@ The home page has a block for MRVT, the project's own token. It launched on 27 D
 
 | | | Check it |
 |---|---|---|
-| Tests | 256, all passing | `npm test` |
+| Tests | 257, all passing | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | Known vulnerabilities in dependencies | 0 on 24 December 2026 | `npm audit --omit=dev` |
 | Direct dependencies | 5: Express, ethers, MCP SDK, Zod, Claude SDK | [`package.json`](package.json) |

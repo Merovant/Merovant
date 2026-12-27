@@ -4,7 +4,7 @@ This page lists what was checked, how, and what was not. Every check here can be
 
 | What | Result | Repeat it |
 |---|---|---|
-| Tests, no network needed | 256 of 256 pass | `npm test` |
+| Tests, no network needed | 257 of 257 pass | `npm test` |
 | Server code covered by tests | 99% of lines, 91% of branches | `npm run coverage` |
 | A whole sale between two wallets on a copy of Ethereum | 9 of 9 steps, below | `npm ci --ignore-scripts`, then `cd proof && npm ci --ignore-scripts && npm run sale` |
 | Known vulnerabilities in dependencies | 0 | `npm audit --omit=dev` |

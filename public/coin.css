@@ -3,7 +3,8 @@
 #token{position:relative;display:grid;grid-template-columns:minmax(340px,1fr) minmax(0,1.72fr);gap:clamp(28px,4vw,72px);padding:58px 6.5%;align-items:stretch;background:#dfe1d0 var(--grain);--line:#25362638;color:#202f23}
 #token h2{margin:0;font:400 clamp(44px,4vw,66px)/.95 var(--display)!important;letter-spacing:-.025em;animation:none;overflow-wrap:anywhere}
 #token p{max-width:none}
-.coinAt{margin:10px 0 14px;font-size:14px;line-height:1.45;color:#4c5a4c;overflow-wrap:anywhere}
+.coinFrom{margin:12px 0 0;font-size:13px;line-height:1.4;color:#4c5a4c}
+.coinAt{margin:2px 0 14px;font-size:14px;line-height:1.45;color:#4c5a4c;overflow-wrap:anywhere}
 .coinAt a{display:inline;font:13px Jet,monospace;text-decoration:underline;text-underline-offset:3px}
 #coinSides{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--brassDeep)}
 #coinSides button{min-height:46px;font:500 15px Inter,sans-serif}

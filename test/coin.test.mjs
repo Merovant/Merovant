@@ -1,9 +1,11 @@
 // The project's token: what the server reads, who may buy, and that the page builds exactly the transactions we think it does.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Interface,AbiCoder,ZeroAddress,keccak256} from 'ethers'
+import {readFileSync} from 'node:fs'
+import {Interface,AbiCoder,ZeroAddress,getAddress,keccak256} from 'ethers'
 import {createCoin,coinAccess,curveAt,FACTORY,QUOTER,STATE_VIEW,UNIVERSAL_ROUTER,PERMIT2} from '../server/coin.mjs'
 import {createApp} from '../server.mjs'
+import {llms} from '../server/llms.mjs'
 import {browser,settle,BAD,harm} from './browser-help.mjs'
 const TOKEN='0x1b8D6e68ae13D06f5c81E2Be3E25ef28EC1b1132',HOOK='0xB496109611aAFb4F4B3792fff19F7bc80e5D65Cc',OWNER='0x00000000000000000000000000000000C0FFEE01'
 const quiet={log(){},warn(){},error(){}},c=AbiCoder.defaultAbiCoder(),near=(a,b,e=1e-6)=>assert.ok(Math.abs(a/b-1)<e,a+' is not near '+b)
@@ -99,4 +101,12 @@ test('hostile names and errors from the server stay text',async()=>{
  const state={...await coinOf().state(),name:BAD,symbol:BAD,address:BAD,access:{buy:false,why:BAD}},b=browser({answers:{'/api/v1/coin':state,'/api/v1/coin/quote':new Response(JSON.stringify({error:BAD}),{status:409})}})
  await b.run('loadCoin()');b.run(`coin.side='sell';$('coinAmount').value='1';user={address:'${OWNER}',list:[]};drawTicket()`);await settle();await b.run('reviewCoin()');await settle()
  assert.ok(b.writes.some(w=>w.includes('pwn')));assert.deepEqual(harm(b.writes),[]);b.stop()
+})
+// People are asked to compare the address with the site, and assistants read it without scripts.
+test('the page, its script and llms.txt name the same official contract',()=>{
+ const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),html=read('public/index.html'),official=/COIN_MRVT='(0x[0-9a-fA-F]{40})'/.exec(read('public/coin.js'))[1]
+ assert.equal(getAddress(official),official)
+ const block=html.slice(html.indexOf('<section id="token">')).split('</section>')[0]
+ assert.deepEqual([...new Set(block.match(/0x[0-9a-fA-F]{40}/g))],[official]);assert.match(block,/Official contract on Robinhood Chain/);assert.doesNotMatch(html,/not live yet/i)
+ assert.deepEqual(llms('https://merovant.sbs').match(/0x[0-9a-fA-F]{40}/g),[official])
 })
